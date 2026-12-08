@@ -8,3 +8,7 @@ pathogen_refs/raw/
 *.gz
 *.log
 __pycache__/
+
+# keep the compressed GTDB per-contig table (the raw TSV is ~90 MB)
+!gtdb_screen/*.tsv.gz
+gtdb_screen/bacterial_contigs_vs_gtdb_r232.tsv
