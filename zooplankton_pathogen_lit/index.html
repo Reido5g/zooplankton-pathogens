@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zooplankton Pathogens Literature</title>
+<meta name="claude:search" content="A literature explorer on pathogens and parasites of freshwater zooplankton in North American lakes. Readers browse an evidence map of papers by pathogen and year, a field guide to each pathogen, the drivers of epidemics, research gaps, and a searchable bibliography with DOI links. It looks like a limnology review plate in deep lake colours, with dot timelines and filterable reference lists.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a review for a lab starting on freshwater zooplankton pathogens
+   IDEA a limnology review plate: a lake-coloured header band, then the evidence laid out like a survey sheet
+   PICTURE evidence map: one row per pathogen, one dot per paper across 2005–2026, showing how lopsided the field is
+   COLOUR deep lake #0d3b47 band, white ground, ink #0b2a33; six validated pathogen hues
+   TYPE Literata for titles, Public Sans for text
+   LAYOUT laptop: band with finding + figures, then full-width map; phone: title, figures, map, sections stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b2027);--ink:light-dark(#0b2a33,#e6f0f2);--mute:light-dark(#4c6670,#9db4bb);--rule:light-dark(#d5e0e3,#24414a);--panel:light-dark(#f1f6f7,#10303a);--band:light-dark(#0d3b47,#06161c);--bandink:#eef7f8;--hi:light-dark(#fff4cc,#3a3310);
+--yeast:light-dark(#f2a600,#d28e05);--micro:light-dark(#6a4ce2,#9887ef);--bact:light-dark(#ec4647,#eb6263);--chyt:light-dark(#257de0,#338ced);--oomy:light-dark(#008a17,#0aac23);--other:light-dark(#ee7fac,#e24d8b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);max-width:20ch}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:10px}
+h3{font-size:19px}
+a{color:inherit;text-underline-offset:2px}
+.band{padding-block:clamp(26px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:var(--bandink)}
+.top p.lede{font-size:18px;max-width:62ch;margin:14px 0 0;color:#cfe3e7}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px 28px;margin-top:26px;border-top:1px solid #2f5d69;padding-top:18px}
+.figs b{display:block;font:700 clamp(28px,3.4vw,40px)/1 Literata,Georgia,serif}
+.figs span{font-size:14px;color:#b9d2d8}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg);font-size:15px}
+nav.scroll a{flex:none;padding:10px 12px;border-radius:6px;text-decoration:none;color:var(--mute)}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--panel);color:var(--ink)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.maphead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 24px}
+.maphead p{margin:0;color:var(--mute);max-width:60ch}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:14px 0 4px}
+.legend i,.sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.fig{position:relative;min-height:440px;margin-top:6px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:14px "Public Sans",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .ax{fill:var(--mute);font-size:13px}
+svg circle{cursor:pointer;stroke:var(--bg);stroke-width:2px}
+svg circle:hover,svg circle:focus{stroke:var(--ink)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:6px;font-size:13px;line-height:1.35;max-width:300px;opacity:0;transition:opacity .12s}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.alt{background:var(--panel)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:18px}
+.card{background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:18px}
+.card h3{display:flex;gap:8px;align-items:baseline}
+.card .grp{font-size:14px;color:var(--mute);margin:4px 0 10px}
+.card dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 12px;font-size:15px}
+.card dt{color:var(--mute)}
+.card dd{margin:0}
+.card .refs{margin-top:10px;font-size:14px}
+.card .refs a{white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px 48px;align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.drv{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.drv li{border-top:1px solid var(--rule);padding-top:12px}
+.drv b{display:block;font-size:17px}
+.drv span{color:var(--mute);font-size:15px}
+.cal{border:1px solid var(--rule);border-radius:10px;padding:16px;background:var(--bg)}
+.months{display:grid;grid-template-columns:7.5em repeat(12,minmax(0,1fr));font-size:13px;color:var(--mute);margin-bottom:6px}
+.months span{text-align:center}
+.crow{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;margin:10px 0;font-size:14px}
+.track{position:relative;height:22px;background:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px calc(100%/12))}
+.seg{position:absolute;top:3px;bottom:3px;border-radius:4px}
+.gaps{counter-reset:g;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px 32px}
+.gaps li{border-left:3px solid var(--rule);padding-left:14px}
+.gaps b{display:block;margin-bottom:4px}
+.proj{margin-top:28px;border:1px solid var(--rule);border-radius:10px;padding:18px;background:var(--panel)}
+.proj h3{margin-bottom:8px}
+.proj ul{margin:0;padding-left:20px}
+code{font-size:14px;overflow-wrap:anywhere;background:var(--panel);padding:1px 4px;border-radius:4px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
+.chip{font:600 14px "Public Sans",sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--chyt);outline-offset:2px}
+input[type=search],select{font:16px "Public Sans",sans-serif;min-height:44px;padding:0 12px;border:1px solid var(--mute);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=search]{flex:1 1 220px}
+.btn{font:600 15px "Public Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.count{color:var(--mute);font-size:14px;margin:0 0 6px}
+.bib{list-style:none;padding:0;margin:0}
+.bib li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:4px 14px;padding:14px 6px;border-top:1px solid var(--rule)}
+.bib li.flash{background:var(--hi);transition:background 1.2s}
+.bib .yr{font:700 17px Literata,Georgia,serif}
+.bib .t{font-weight:600}
+.bib .m{font-size:14px;color:var(--mute)}
+.bib .f{font-size:15px;margin-top:4px}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:10px;border:1px solid var(--rule);margin:6px 6px 0 0;color:var(--mute)}
+footer{font-size:14px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top band"><div class="wrap">
+<h1>Freshwater zooplankton disease in North America is mostly one yeast in one Daphnia</h1>
+<p class="lede">Most of the literature comes from Midwestern lakes, where <i>Daphnia dentifera</i> and its gut-invading yeast have become a model for how lake shape, temperature, light, food, predators and host evolution make or stop an epidemic. Bacteria, microsporidia, oomycetes and chytrids are catching up. Copepods, rotifers, viruses and Canadian waters are barely studied.</p>
+<div class="figs" id="figs"></div>
+</div></header>
+<nav class="scroll" aria-label="Sections"><a href="#map">Evidence map</a><a href="#guide">Pathogen guide</a><a href="#drivers">What drives epidemics</a><a href="#gaps">Gaps</a><a href="#bib">Bibliography</a></nav>
+
+<section class="band" id="map"><div class="wrap">
+<div class="maphead"><h2>Papers by pathogen and year</h2><p>Each dot is one paper. Hover for its title, click to jump to it in the bibliography. A paper on two pathogens appears on both rows.</p></div>
+<div class="legend" id="legend"></div>
+<div class="fig" id="mapfig"><svg id="mapsvg" role="img" aria-label="Dot timeline of papers per pathogen, 2005 to 2026"></svg><div class="tip" id="tip"></div></div>
+<p class="note">Source: PubMed searches run 8 Dec 2026, filtered by hand to North American freshwater zooplankton work, plus a few context papers. This is a curated set, not a census: journals that PubMed indexes only partly, such as <i>Limnology &amp; Oceanography</i> and <i>Freshwater Biology</i>, are under-represented.</p>
+</div></section>
+
+<section class="band alt" id="guide"><div class="wrap">
+<h2>Pathogen field guide</h2>
+<p style="margin:0;color:var(--mute);max-width:70ch">What each pathogen is, what it does to its host, and where it has been recorded in North America. Every statement comes from the papers linked on its card.</p>
+<div class="cards" id="cards"></div>
+</div></section>
+
+<section class="band" id="drivers"><div class="wrap two">
+<div>
+<h2>What decides whether a lake gets an epidemic</h2>
+<p style="margin-top:0;color:var(--mute)">Mostly from the yeast system. Where another pathogen has been tested, it is named.</p>
+<ul class="drv" id="drv"></ul>
+</div>
+<div>
+<h3 style="margin-bottom:10px">When outbreaks happen</h3>
+<div class="cal" id="cal"></div>
+<p class="note">Schematic, drawn from the abstracts cited. Yeast: epidemics start in warm water (about 25 °C) and peak as lakes cool (about 15 °C) <a href="https://doi.org/10.1093/icb/icaf035">Suh 2025</a>. <i>Pasteuria</i> starts earlier in autumn than the yeast <a href="https://doi.org/10.1002/ecy.3168">Shaw 2020</a>. Chytrid: spring and late-autumn peaks, during lake mixing <a href="https://doi.org/10.1890/07-2071.1">Johnson 2009</a>.</p>
+</div>
+</div></section>
+
+<section class="band alt" id="gaps"><div class="wrap">
+<h2>Where the literature is thin</h2>
+<ul class="gaps">
+<li><b>Copepods and rotifers</b>The only North American copepod parasite paper found was about a fish tapeworm that uses copepods as its first host <a href="https://doi.org/10.1002/ece3.10155">(Shim 2023, BC)</a>. Rotifers appear only as eaters of chytrid zoospores, in European experiments <a href="https://doi.org/10.1002/ecy.2900">(Frenken 2020)</a>.</li>
+<li><b>Viruses of zooplankton</b>No virus of North American zooplankton turned up. The nearest work is 20 years of Lake Mendota metagenomes, where giant virus–host interactions rose after the spiny water flea invaded in 2009 <a href="https://doi.org/10.1038/s41467-026-73437-x">(Vasquez 2026)</a>. Those viruses infect protists, not the zooplankton.</li>
+<li><b>Canada, the north and the Great Lakes</b>The field work comes from Michigan, Indiana and Wisconsin. Searches for Canadian lakes and the Great Lakes returned no zooplankton pathogen surveys.</li>
+<li><b>Hidden diversity</b>Molecular screening of European <i>Daphnia</i> found one fungus, four microsporidia and nine oomycete taxa, most new <a href="https://doi.org/10.1128/AEM.01306-09">(Wolinska 2009)</a>. No comparable survey was found for North America.</li>
+<li><b>Names in databases</b>The <i>Daphnia</i> yeast is not <i>Metschnikowia bicuspidata</i> as the name is now defined. Whole-genome data place it in <i>Australozyma</i>, as <i>A. monospora</i> sp. nov. <a href="https://doi.org/10.1093/femsyr/foaf041">(Lachance 2025)</a>. GenBank records under the old name can be either organism.</li>
+<li><b>Measuring the pathogen, not the host</b>Digital PCR of spores in lake water showed outbreaks are preceded by rising spore concentrations, for five parasites in six Michigan lakes <a href="https://doi.org/10.1002/ecy.4235">(Davenport 2024)</a>. Metagenomics of whole lake samples could extend this to unknown pathogens.</li>
+</ul>
+<div class="proj">
+<h3>Relevance to our nanopore freshwater metagenomes</h3>
+<ul>
+<li><i>Spirobacillus cienkowskii</i> has a complete genome: a 2.81 Mbp circle with 2,486 genes <a href="https://doi.org/10.1099/mgen.0.001463">(Angst 2025)</a>. The earlier draft was assembled from <i>Daphnia</i> hemolymph metagenome reads, at 32.1% GC <a href="https://doi.org/10.1128/MRA.01175-18">(Bresciani 2018)</a>. A low-GC bin of about that size is worth checking.</li>
+<li>The yeast, the microsporidia, the oomycete and the chytrid are eukaryotes. Look for them in the <code>mag_freshwater/eukaryotic</code> outputs and with rRNA markers, not in the prokaryotic MAGs.</li>
+<li>Reference sequences for these pathogens are being collected into <code>/data/project_reid/pathogen_refs/</code> to screen contigs and reads.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band" id="bib"><div class="wrap">
+<h2>Bibliography</h2>
+<div class="controls">
+<input type="search" id="q" placeholder="Search title, author, finding" aria-label="Search bibliography">
+<select id="th" aria-label="Filter by theme"><option value="">All themes</option></select>
+<button class="btn" id="copy" type="button">Copy citations</button>
+</div>
+<div class="controls" id="chips" role="group" aria-label="Filter by pathogen group"></div>
+<p class="count" id="count" aria-live="polite"></p>
+<ol class="bib" id="list"></ol>
+</div></section>
+
+<footer class="band alt"><div class="wrap">Compiled from PubMed records retrieved on 8 Dec 2026. Each finding paraphrases that paper's abstract; follow the DOI for the full study.</div></footer>
+
+<script>
+{
+const G={yeast:{n:"Yeast",c:"--yeast"},micro:{n:"Microsporidia",c:"--micro"},bact:{n:"Bacteria",c:"--bact"},chyt:{n:"Chytrid",c:"--chyt"},oomy:{n:"Oomycete",c:"--oomy"},other:{n:"Other and multi-parasite",c:"--other"}};
+const P={
+ms:{n:"Australozyma monospora (“Metschnikowia”)",s:"Yeast",g:"yeast"},
+pr:{n:"Pasteuria ramosa",s:"Pasteuria",g:"bact"},
+sc:{n:"Spirobacillus cienkowskii",s:"Spirobacillus",g:"bact"},
+op:{n:"Ordospora pajunii",s:"Ordospora",g:"micro"},
+pl:{n:"Polycaryum laeve",s:"Polycaryum",g:"chyt"},
+bp:{n:"Blastulidium paedophthorum",s:"Blastulidium",g:"oomy"},
+mu:{n:"Multi-parasite surveys",s:"Multi-parasite",g:"other"},
+ss:{n:"Copepod parasites",s:"Copepods",g:"other"},
+gv:{n:"Lake viruses (context)",s:"Viruses",g:"other"}};
+const D=[
+[2005,"Hall SR et al.","Selective predation and productivity jointly drive complex behavior in host-parasite systems","Am Nat","10.1086/426601",["ms"],["Predation","Food & nutrients"],"Midwest US","Model: how predator density, selectivity and lake productivity shape whether the yeast invades and cycles."],
+[2006,"Cáceres CE et al.","Physical structure of lakes constrains epidemics in Daphnia populations","Ecology","10.1890/0012-9658(2006)87[1438:psolce]2.0.co;2",["ms"],["Lake structure"],"Midwest US","18 lakes, 3 years: prevalence reached 50% in some lakes, but most lakes had no epidemic in most years; basin size and shape mattered."],
+[2006,"Hall SR et al.","Warmer does not have to mean sicker: temperature and predators can jointly drive timing of epidemics","Ecology","10.1890/0012-9658(2006)87[1684:wdnhtm]2.0.co;2",["ms"],["Temperature","Predation"],"Midwest US","Fish that pick off infected Daphnia can suppress epidemics more as water warms, confining them to intermediate temperatures."],
+[2006,"Johnson PTJ et al.","Dining on disease: how interactions between infection and environment affect predation risk","Ecology","10.1890/0012-9658(2006)87[1973:dodhib]2.0.co;2",["pl"],["Predation","Light & DOC"],"Wisconsin","Bluegill took chytrid-infected Daphnia 2–5× more often; high-DOC (brown) water removed that bias, and infected lakes were browner."],
+[2007,"Duffy MA & Sivars-Becker L","Rapid evolution and ecological host-parasite dynamics","Ecol Lett","10.1111/j.1461-0248.2006.00995.x",["ms"],["Host evolution"],"Midwest US","Daphnia from lakes with recent epidemics were more resistant: epidemics can end through rapid host evolution."],
+[2007,"Duffy MA","Selective predation, parasitism, and trophic cascades in a bluegill-Daphnia-parasite system","Oecologia","10.1007/s00442-007-0742-y",["ms"],["Predation","Food web"],"Michigan","Predators did not reduce infection; epidemics crashed Daphnia and phytoplankton rose, a parasite-driven trophic cascade."],
+[2008,"Duffy MA & Hall SR","Selective predation and rapid evolution can jointly dampen effects of virulent parasites on Daphnia populations","Am Nat","10.1086/528998",["sc","ms"],["Host density","Predation","Host evolution"],"Midwest US","Only Spirobacillus epidemics, not yeast epidemics, changed host density; selective predation and evolution dampen yeast impacts."],
+[2008,"Rodrigues JL et al.","Phylogenetic characterization and prevalence of “Spirobacillus cienkowskii”","Appl Environ Microbiol","10.1128/AEM.02438-07",["sc"],["Taxonomy & genomics"],"Michigan","Found in 17 SW Michigan lakes; a deep-branching Deltaproteobacterium confirmed by 16S, gyrB and FISH."],
+[2008,"Duffy MA et al.","Parasite-mediated disruptive selection in a natural Daphnia population","BMC Evol Biol","10.1186/1471-2148-8-80",["ms"],["Host evolution"],"Midwest US","An epidemic increased clonal variance in susceptibility without shifting the mean."],
+[2008,"Forshay KJ et al.","Festering food: chytridiomycete pathogen reduces quality of Daphnia host as a food resource","Ecology","10.1890/07-1984.1",["pl"],["Food web"],"Wisconsin","Infected D. pulicaria had 16–18% less P, 4–6% less N and 31–42% less DHA; prevalence can exceed 80%."],
+[2009,"Johnson PTJ et al.","Long-term disease dynamics in lakes: causes and consequences of chytrid infections in Daphnia populations","Ecology","10.1890/07-2071.1",["pl"],["Lake structure","Long-term data"],"Wisconsin","15 years: prevalence <1–34%, peaks in spring and late autumn; stratification blocks transmission; hosts would be 11–50% more abundant without it."],
+[2009,"Hall SR et al.","Quality matters: resource quality for hosts and the timing of epidemics","Ecol Lett","10.1111/j.1461-0248.2008.01264.x",["ms"],["Food & nutrients"],"Midwest US","Epidemics began when algal food quality was poor and waned as it improved; food that is too poor or too good both inhibit."],
+[2009,"Hall SR et al.","Resource ecology of virulence in a planktonic host-parasite system","Am Nat","10.1086/600086",["ms"],["Food & nutrients","Virulence"],"Midwest US","Well-fed hosts died faster and made more spores, explained with dynamic energy budgets."],
+[2010,"Hall SR et al.","Variation in resource acquisition and use among host clones creates key epidemiological trade-offs","Am Nat","10.1086/656523",["ms"],["Host evolution"],"Midwest US","A fecundity–susceptibility trade-off among Daphnia clones arises from how they acquire and use food."],
+[2010,"Duffy MA et al.","Temporal, spatial, and between-host comparisons of patterns of parasitism in lake zooplankton","Ecology","10.1890/09-1611.1",["mu"],["Surveys"],"Midwest US","Multilevel models for prevalence in a multi-lake, multi-year, multi-host, multi-parasite data set."],
+[2011,"Hall SR et al.","Epidemic size determines population-level effects of fungal parasites on Daphnia hosts","Oecologia","10.1007/s00442-011-1905-4",["ms"],["Host density"],"Midwest US","9 lakes over 6 years: most epidemics stayed below 10% prevalence and barely affected host density; large ones did."],
+[2012,"Duffy MA et al.","Ecological context influences epidemic size and parasite-driven evolution","Science","10.1126/science.1215429",["ms"],["Host evolution","Predation","Food & nutrients"],"Midwest US","Productive, low-predation lakes had big epidemics and hosts evolved resistance; small epidemics selected for susceptibility."],
+[2012,"Overholt EP et al.","Solar radiation decreases parasitism in Daphnia","Ecol Lett","10.1111/j.1461-0248.2011.01707.x",["ms"],["Light & DOC"],"Midwest US","Low levels of UV and visible light sharply cut spore infectivity, so lake transparency matters."],
+[2012,"Auld SK et al.","Epidemiology of a Daphnia-multiparasite system and its implications for the Red Queen","PLoS One","10.1371/journal.pone.0039564",["pr"],["Host evolution"],"Midwest US","Pasteuria in the North American D. dentifera shows strong host-genotype specificity and high virulence, as in Europe."],
+[2013,"Civitello DJ et al.","Potassium stimulates fungal epidemics in Daphnia by increasing host and parasite reproduction","Ecology","10.1890/12-0883.1",["ms"],["Food & nutrients"],"Midwest US","Potassium, an understudied nutrient, raised both host and parasite reproduction and epidemic size."],
+[2013,"Civitello DJ et al.","Parasite consumption and host interference can inhibit disease spread in dense populations","Ecol Lett","10.1111/ele.12089",["ms"],["Transmission"],"Midwest US","Hosts eat spores; at high host density, interference lowers exposure, so transmission is not mass-action."],
+[2013,"Auld SK et al.","Variation in costs of parasite resistance among natural host populations","J Evol Biol","10.1111/jeb.12243",["ms"],["Host evolution"],"Midwest US","Costs of resistance differ among lakes, shaping how epidemics select hosts."],
+[2014,"Auld SK et al.","Predators and patterns of within-host growth can mediate both among-host competition and evolution of transmission potential of parasites","Am Nat","10.1086/676927",["ms","pr"],["Predation"],"Midwest US","The yeast was common and Pasteuria rare, because predators remove hosts before slow-growing Pasteuria can transmit."],
+[2015,"Civitello DJ et al.","Resources, key traits and the size of fungal epidemics in Daphnia populations","J Anim Ecol","10.1111/1365-2656.12363",["ms"],["Food & nutrients"],"Midwest US","Lakes with more phytoplankton had bigger epidemics, through host size, reproduction and spore yield."],
+[2015,"Strauss AT et al.","Success, failure and ambiguity of the dilution effect among competitors","Ecol Lett","10.1111/ele.12468",["ms"],["Host diversity"],"Midwest US","Whether other hosts dilute disease depends on their competitive ability (R*) and their own R0."],
+[2015,"Duffy MA et al.","Ecology, virulence, and phylogeny of Blastulidium paedophthorum, a widespread brood parasite of Daphnia spp.","Appl Environ Microbiol","10.1128/AEM.01369-15",["bp"],["Surveys","Taxonomy & genomics"],"Midwest US","Found in all 15 lakes and six host taxa; prevalence up to 8.7%; kills embryos, cutting fecundity without shortening life."],
+[2015,"Searle CL et al.","Plasticity, not genetic variation, drives infection success of a fungal parasite","Parasitology","10.1017/S0031182015000013",["ms"],["Parasite traits"],"Midwest US","The yeast’s infectivity depends on which host it grew in last, not on parasite genotype."],
+[2016,"Hite JL et al.","Parasites destabilize host populations by shifting stage-structured interactions","Ecology","10.1890/15-1065.1",["ms"],["Host density"],"Midwest US","Bigger epidemics went with larger host population swings, in lakes and in experiments."],
+[2017,"Auld SK et al.","Parasite transmission in a natural multihost-multiparasite community","Phil Trans R Soc B","10.1098/rstb.2016.0097",["ms","pr"],["Host diversity"],"Midwest US","Both parasites spill over from D. dentifera to Ceriodaphnia dubia and back; the spillover host is inferior but not a dead end."],
+[2017,"Strauss AT et al.","Rapid evolution rescues hosts from competition and disease but, despite a dilution effect, increases the density of infected hosts","Proc R Soc B","10.1098/rspb.2017.1970",["ms"],["Host diversity","Host evolution"],"Midwest US","Host evolution plus a diluter species: fewer infected per capita, but more infected hosts overall."],
+[2017,"Hite JL et al.","Allocation, not male resistance, increases male frequency during epidemics","Ecology","10.1002/ecy.1976",["ms"],["Host evolution"],"Midwest US","In 32 lakes, males and sex were more frequent during big epidemics, because infected females make more sons."],
+[2017,"Johnson PTJ et al.","Vertically challenged: how disease suppresses Daphnia vertical migration behavior","Limnol Oceanogr","10.1002/lno.10676",["pl"],["Behaviour"],"Midwest US","Sporangia cluster disease suppresses diel vertical migration of the large D. pulicaria."],
+[2018,"Shocket MS et al.","Temperature drives epidemics in a zooplankton-fungus disease system","Am Nat","10.1086/696096",["ms"],["Temperature","Transmission"],"Midwest US","A trait-based model shows warmer water speeds epidemics through host feeding, which is how spores are ingested."],
+[2018,"Shocket MS et al.","Parasite rearing and infection temperatures jointly influence disease transmission and shape seasonality of epidemics","Ecology","10.1002/ecy.2430",["ms"],["Temperature"],"Midwest US","Spores grown in warm hosts infect worse, which helps set the autumn timing of epidemics."],
+[2018,"Bresciani L et al.","Draft genome sequence of “Candidatus Spirobacillus cienkowskii” reconstructed from hemolymph metagenomic reads","Microbiol Resour Announc","10.1128/MRA.01175-18",["sc"],["Taxonomy & genomics"],"Midwest US","Near-complete 2.74 Mbp genome at 32.1% GC, with motility and carotenoid genes behind the red colour."],
+[2018,"Searle CL et al.","High resources and infectious disease facilitate invasion by a freshwater crustacean","Oecologia","10.1007/s00442-018-4237-9",["ms"],["Invasion"],"Indiana","Invasive Daphnia lumholtzi established best when high food and a shared parasite hit the native host together."],
+[2019,"Wale N et al.","A colorful killer: Daphnia infected with the bacterium Spirobacillus cienkowskii exhibit unexpected color variation","Ecology","10.1002/ecy.2562",["sc"],["Taxonomy & genomics"],"Midwest US","Infected hosts vary in colour, not just red; note on field diagnosis."],
+[2019,"Strauss AT et al.","Genotypic variation in parasite avoidance behaviour and other mechanistic, nonlinear components of transmission","Proc R Soc B","10.1098/rspb.2019.2164",["ms"],["Transmission"],"Midwest US","Across 19 genotypes, hosts fed less at high spore density, so infection peaked at intermediate spore densities."],
+[2019,"Stewart Merrill TE et al.","Variation in immune defense shapes disease outcomes in laboratory and wild Daphnia","Integr Comp Biol","10.1093/icb/icz079",["ms"],["Immunity"],"Midwest US","Exposure, gut barrier, immune response and body size tested as drivers of susceptibility."],
+[2019,"Clay PA et al.","Within-host priority effects systematically alter pathogen coexistence","Am Nat","10.1086/701126",["mu"],["Coinfection"],"Midwest US","Which pathogen infects first changes whether two pathogens can coexist in a host population."],
+[2019,"Sánchez KF et al.","Toxins or medicines? Phytoplankton diets mediate host and parasite fitness in a freshwater system","Proc R Soc B","10.1098/rspb.2018.2231",["ms","pr"],["Food & nutrients"],"Midwest US","Anabaena, Microcystis and Chlorella diets prevented yeast infection but harmed Pasteuria-infected hosts."],
+[2020,"Shaw CL et al.","Shedding light on environmentally transmitted parasites: lighter conditions within lakes restrict epidemic size","Ecology","10.1002/ecy.3168",["ms","pr"],["Light & DOC"],"Midwest US","Light damages spores, the yeast more than Pasteuria; both had smaller outbreaks in clearer lakes, so browning may worsen them."],
+[2021,"Stewart Merrill TE et al.","Parasite exposure and host susceptibility jointly drive the emergence of epidemics","Ecology","10.1002/ecy.3245",["ms"],["Immunity","Transmission"],"Midwest US","Almost 7,000 wild hosts in 6 lakes: epidemics began only when exposure exceeded hosts’ capacity to clear spores."],
+[2021,"Shaw CL et al.","Genotypic variation in an ecologically important parasite is associated with host species, lake and spore size","Parasitology","10.1017/S0031182021000949",["ms"],["Parasite traits","Taxonomy & genomics"],"Michigan, Indiana","Yeast genotypes vary with host species, lake and spore size, contrary to earlier reports of little variation."],
+[2021,"Rogalski MA et al.","Context-dependent host-symbiont interactions: shifts along the parasitism-mutualism continuum","Am Nat","10.1086/716635",["op"],["Coinfection"],"Midwest US","The gut microsporidian blocks yeast spores from penetrating, so it helps hosts where the yeast is common and hurts where food is scarce."],
+[2021,"Wale N et al.","The visual ecology of selective predation: are unhealthy hosts less stealthy hosts?","Ecol Evol","10.1002/ece3.8464",["mu"],["Predation"],"Midwest US","A fish-vision model tests why bluegill select infected Daphnia, especially in clear water."],
+[2022,"Westphal GH & Stewart Merrill TE","Partitioning variance in immune traits in a zooplankton host-fungal parasite system","Ecol Evol","10.1002/ece3.9640",["ms"],["Immunity"],"Indiana","5 Indiana lakes in 2017: gut penetrability and hemocyte response have genetic and environmental sources and shift during epidemics."],
+[2022,"Sun SJ et al.","Transgenerational plasticity alters parasite fitness in changing environments","Parasitology","10.1017/S0031182022001056",["ms"],["Temperature","Parasite traits"],"Midwest US","Spores that developed at elevated temperatures performed differently in the next infection."],
+[2023,"Sun SJ et al.","Temperature modifies trait-mediated infection outcomes in a Daphnia-fungal parasite system","Phil Trans R Soc B","10.1098/rstb.2022.0009",["ms"],["Temperature","Immunity"],"Midwest US","Warm-reared hosts had thicker gut barriers but weaker cellular immunity, and suffered more when infected."],
+[2023,"Sun SJ et al.","Transgenerational plasticity in a zooplankton in response to elevated temperature and parasitism","Ecol Evol","10.1002/ece3.9767",["ms"],["Temperature"],"Midwest US","Maternal temperature and parasite exposure change offspring traits."],
+[2023,"Shaw CL & Duffy MA","Rapid evolution of a bacterial parasite during outbreaks in two Daphnia populations","Ecol Evol","10.1002/ece3.9676",["pr"],["Parasite traits"],"Midwest US","Pasteuria genotypes changed through outbreaks; the large epidemic had low parasite diversity, the small one high."],
+[2023,"Lopez LK et al.","A healthy but depleted herd: predators decrease prey disease and density","Ecology","10.1002/ecy.4063",["ms"],["Predation"],"Midwest US","Phantom midge (Chaoborus) predation removed infection at high levels but also cut Daphnia density."],
+[2023,"Shim KC et al.","Local adaptation and host specificity to copepod intermediate hosts by the tapeworm Schistocephalus solidus","Ecol Evol","10.1002/ece3.10155",["ss"],["Copepods"],"British Columbia","Copepods from 5 Vancouver Island lakes: no local adaptation, but some copepod species are infected more readily."],
+[2024,"Davenport ES et al.","How does parasite environmental transmission stage concentration change before, during, and after disease outbreaks?","Ecology","10.1002/ecy.4235",["mu"],["Methods","Surveys"],"Michigan","Digital PCR of 5 parasites’ spores in 6 lakes: spores rise before outbreaks, except for the highly specific Pasteuria."],
+[2024,"Dziuba MK et al.","Phylogeny, morphology, virulence, ecology, and host range of Ordospora pajunii","mBio","10.1128/mbio.00582-24",["op"],["Taxonomy & genomics","Virulence"],"Midwest US","Gut microsporidian at up to 77% of field adults; mostly mild; North American isolates infect several Daphnia and Ceriodaphnia."],
+[2024,"Dziuba MK et al.","Microsporidian coinfection reduces fitness of a fungal pathogen due to rapid host mortality","mBio","10.1128/mbio.00583-24",["op","ms"],["Coinfection"],"Midwest US","O. pajunii reduces yeast penetration, but coinfected hosts die quickly, which cuts the yeast’s spore output."],
+[2024,"Fearon ML et al.","Inconsistent dilution: experimental but not field evidence for a dilution effect in Daphnia-bacteria interactions","Oecologia","10.1007/s00442-023-05486-8",["pr"],["Host diversity"],"Michigan","Dilution of Pasteuria appeared in experiments but not in lake data."],
+[2024,"Shaw CL et al.","A common multi-host parasite shows genetic structuring at the host species and population levels","Parasitology","10.1017/S0031182024000428",["pr"],["Parasite traits"],"Michigan","Pasteuria outbreaks mostly in D. dentifera and D. retrocurva; genotypes structured by lake, host and date, yet sometimes shared."],
+[2024,"Wale N et al.","Virulence and transmission biology of the widespread, ecologically important pathogen of zooplankton, Spirobacillus cienkowskii","Appl Environ Microbiol","10.1128/aem.01529-23",["sc"],["Virulence","Transmission"],"Midwest US","Among the most virulent Daphnia pathogens: kills its host within a week."],
+[2024,"Penczykowski RM et al.","Pathways linking nutrient enrichment, habitat structure, and parasitism to host-resource interactions","Oecologia","10.1007/s00442-023-05469-9",["ms"],["Food & nutrients","Lake structure"],"Midwest US","Nutrient enrichment and habitat structure tested for joint effects on epidemics and host density."],
+[2024,"Blackwood PE et al.","Epidemics in native species influence the outcome of a species invasion","Oecologia","10.1007/s00442-023-05444-4",["ms"],["Invasion"],"Indiana","Timing of a native D. dentifera epidemic changed how invasive D. lumholtzi fared."],
+[2025,"Suh DC et al.","A legacy of competitive exclusion: host demography and amplified disease","Integr Comp Biol","10.1093/icb/icaf035",["ms"],["Host diversity","Temperature"],"Midwest US","Ceriodaphnia dilutes disease in lakes but amplified it in mesocosms, as a legacy of competition on host age structure."],
+[2025,"Angst P et al.","Genomic analysis of the zooplankton-associated pathogenic bacterium Spirobacillus cienkowskii","Microb Genom","10.1099/mgen.0.001463",["sc"],["Taxonomy & genomics"],"Context","Complete circular 2.81 Mbp genome, 2,486 genes, CRISPR-Cas and carotenoid pathways, from long reads."],
+[2025,"Lachance MA et al.","Reviving Élie Metschnikoff’s Monospora: the obligately parasitic yeast Australozyma monospora sp. nov.","FEMS Yeast Res","10.1093/femsyr/foaf041",["ms"],["Taxonomy & genomics"],"Michigan (holotype MICH)","The Daphnia yeast is not M. bicuspidata; genomes place it in Australozyma as A. monospora."],
+[2025,"McIntire KM et al.","Transgenerational pathogen effects: maternal pathogen exposure reduces offspring fitness","Ecology","10.1002/ecy.70165",["op"],["Virulence"],"Midwest US","No immune priming; offspring of exposed mothers died more and reproduced less: transgenerational virulence."],
+[2026,"Davenport ES et al.","Migration and colder temperatures constrain microsporidian parasite outbreaks in zooplankton populations","Ecology","10.1002/ecy.70635",["op"],["Temperature"],"Midwest US","Daily temperature swings, as in vertical migration, reduced and delayed outbreaks; cooling ended them."],
+[2026,"Vasquez YM et al.","Vicennial metagenomic time series unveils evolutionary dynamics of giant viruses in a freshwater ecosystem","Nat Commun","10.1038/s41467-026-73437-x",["gv"],["Methods","Invasion"],"Wisconsin","471 Lake Mendota metagenomes (2000–2019), 1,512 giant virus MAGs; virus–host links rose after the spiny water flea invaded in 2009."]
+].map((r,i)=>({id:"p"+i,y:r[0],a:r[1],t:r[2],j:r[3],doi:r[4],p:r[5],th:r[6],r:r[7],f:r[8]}));
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const col=k=>`var(${G[k].c})`;
+const link=d=>`https://doi.org/${d}`;
+const cite=id=>{const d=D.find(x=>x.id===id);return `<a href="${link(d.doi)}">${esc(d.a.split(" ")[0])} ${d.y}</a>`};
+
+/* key figures */
+const n=D.length, ny=D.filter(d=>d.p.includes("ms")).length, nsys=Object.keys(P).filter(k=>k!=="mu"&&k!=="gv"&&k!=="ss").length;
+const ncr=D.filter(d=>d.p.includes("ss")).length;
+document.getElementById("figs").innerHTML=[
+[n,"papers in this set, 2005–2026"],[Math.round(100*ny/n)+"%","involve the Daphnia yeast"],[nsys,"pathogens with dedicated studies"],[ncr,"on parasites of copepods; none on rotifers"]
+].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
+
+/* legend */
+document.getElementById("legend").innerHTML=Object.keys(G).map(k=>`<span><i style="background:${col(k)}"></i>${G[k].n}</span>`).join("");
+
+/* evidence map */
+const rows=["ms","pr","sc","op","pl","bp","mu","ss","gv"];
+const s=document.getElementById("mapsvg"),fig=document.getElementById("mapfig"),tip=document.getElementById("tip");
+const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight,narrow=W<560;
+  const L=narrow?104:250,R=16,T=10,B=34,x0=2004.5,x1=2026.5;
+  const X=y=>L+(y-x0)/(x1-x0)*(W-L-R);
+  const rh=(H-T-B)/rows.length;
+  let o="";
+  const step=narrow?5:2;
+  for(let y=2005;y<=2026;y+=step){o+=`<line x1="${X(y)}" x2="${X(y)}" y1="${T}" y2="${H-B}" stroke="var(--rule)"/><text class="ax" x="${X(y)}" y="${H-B+20}" text-anchor="middle">${y}</text>`;}
+  rows.forEach((k,i)=>{
+    const cy=T+rh*(i+.5);
+    o+=`<line x1="${L}" x2="${W-R}" y1="${cy}" y2="${cy}" stroke="var(--rule)" stroke-dasharray="2 4"/>`;
+    o+=`<text x="${L-12}" y="${cy+5}" text-anchor="end">${esc(narrow?P[k].s:P[k].n)}</text>`;
+    const ps=D.filter(d=>d.p.includes(k));
+    const byY={};ps.forEach(d=>{(byY[d.y]=byY[d.y]||[]).push(d)});
+    const r=narrow?5:6.5;
+    Object.keys(byY).forEach(y=>{const g=byY[y];const sp=Math.min(2*r+1,(rh-6)/Math.max(g.length,1));
+      g.forEach((d,j)=>{const cyj=cy+(j-(g.length-1)/2)*sp;
+        o+=`<circle tabindex="0" data-id="${d.id}" cx="${X(+y)}" cy="${cyj}" r="${r}" fill="${col(P[k].g)}"><title>${esc(d.a)} ${d.y}: ${esc(d.t)}</title></circle>`;});});
+    o+=`<text class="ax" x="${W-R}" y="${cy-rh/2+14}" text-anchor="end">${ps.length}</text>`;
+  });
+  s.innerHTML=o;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+const show=(e,c)=>{const d=D.find(x=>x.id===c.dataset.id);if(!d)return;tip.innerHTML=`<b>${esc(d.a)} ${d.y}</b><br>${esc(d.t)}`;tip.style.opacity=1;
+  const fb=fig.getBoundingClientRect(),cb=c.getBoundingClientRect();let lx=cb.left-fb.left+12;if(lx>fb.width-300)lx=Math.max(0,cb.left-fb.left-300);tip.style.left=lx+"px";tip.style.top=(cb.top-fb.top+14)+"px";};
+s.addEventListener("pointerover",e=>{if(e.target.tagName==="circle")show(e,e.target)});
+s.addEventListener("focusin",e=>{if(e.target.tagName==="circle")show(e,e.target)});
+s.addEventListener("pointerout",()=>tip.style.opacity=0);
+s.addEventListener("focusout",()=>tip.style.opacity=0);
+const jump=id=>{state.g="";state.q="";state.th="";qi.value="";ts.value="";render();const li=document.getElementById(id);if(!li)return;li.scrollIntoView({behavior:"smooth",block:"center"});li.classList.add("flash");setTimeout(()=>li.classList.remove("flash"),1600);};
+s.addEventListener("click",e=>{if(e.target.tagName==="circle")jump(e.target.dataset.id)});
+s.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="circle")jump(e.target.dataset.id)});
+
+/* field guide */
+const C=[
+{k:"ms",name:"Australozyma monospora",alt:"long called Metschnikowia bicuspidata",host:"Daphnia dentifera; also Ceriodaphnia dubia and the invasive D. lumholtzi",does:"Needle-shaped spores are eaten while the host filter-feeds and pierce the gut. Kills the host, which then releases spores.",where:"Michigan and Indiana lakes; autumn epidemics up to 50% prevalence, though most stay under 10%.",gen:"Whole-genome data were used to describe the species (2025).",refs:["p1","p15","p32","p63"]},
+{k:"pr",name:"Pasteuria ramosa",alt:"endospore-forming bacterium",host:"D. dentifera, D. retrocurva",does:"Castrates its host. Infection depends strongly on host and parasite genotype.",where:"Michigan lakes; rarer than the yeast, starts earlier in autumn, evolves during outbreaks.",gen:"Population genetics of field isolates; see the sequence collection for public genomes.",refs:["p18","p22","p50","p57"]},
+{k:"sc",name:"Spirobacillus cienkowskii",alt:"red, spiral-shaped Deltaproteobacterium",host:"Daphnia spp.",does:"Among the most virulent Daphnia pathogens: kills within a week and turns hosts red, from carotenoids.",where:"17 lakes in SW Michigan; its epidemics changed host density where yeast epidemics did not.",gen:"Draft 2.74 Mbp at 32.1% GC (2018); complete 2.81 Mbp circle (2025).",refs:["p7","p6","p34","p58","p62"]},
+{k:"op",name:"Ordospora pajunii",alt:"gut microsporidian",host:"D. dentifera, other Daphnia, Ceriodaphnia",does:"Mild on its own. It blocks yeast spores from penetrating the gut, but coinfected hosts die fast.",where:"Michigan lakes, in up to 77% of adults; cooling ends outbreaks.",gen:"Species described from a genome of a Finnish isolate (2022).",refs:["p44","p54","p55","p64","p65"]},
+{k:"pl",name:"Polycaryum laeve",alt:"chytrid; sporangia cluster disease",host:"Daphnia pulicaria",does:"Infected females rarely carry eggs and are poorer food (less P, N and DHA). Fish prefer them, and infection suppresses vertical migration.",where:"Wisconsin lakes, including 15 years in Lake Mendota (<1–34%), mainly while the lake mixes.",gen:"No genome found in this search.",refs:["p3","p9","p10","p31"]},
+{k:"bp",name:"Blastulidium paedophthorum",alt:"oomycete brood parasite",host:"Six daphniid taxa",does:"Kills embryos in the brood pouch, cutting fecundity without shortening life.",where:"All 15 Midwestern lakes surveyed; up to 8.7% of a population.",gen:"rRNA phylogeny places it in the Leptomitales.",refs:["p25"]}
+];
+document.getElementById("cards").innerHTML=C.map(c=>`<article class="card"><h3><span class="sw" style="background:${col(P[c.k].g)}"></span><i>${esc(c.name)}</i></h3>
+<p class="grp">${esc(G[P[c.k].g].n)} · ${esc(c.alt)}</p><dl><dt>Hosts</dt><dd>${esc(c.host)}</dd><dt>Effect</dt><dd>${esc(c.does)}</dd><dt>Records</dt><dd>${esc(c.where)}</dd><dt>Genomics</dt><dd>${esc(c.gen)}</dd></dl>
+<p class="refs">${c.refs.map(cite).join(" · ")}</p></article>`).join("");
+
+/* drivers */
+const V=[
+["Lake shape and mixing","Basin size and shape constrain yeast epidemics; stratification separates chytrid zoospores from hosts.",["p1","p10"]],
+["Temperature","Warm water speeds transmission through feeding, but warm-grown spores infect worse and predators work faster, so epidemics fall in autumn.",["p32","p33","p2"]],
+["Light and water colour","Sunlight kills spores, so clear lakes have smaller outbreaks; brown water hides infected hosts from fish.",["p17","p41","p3"]],
+["Food and nutrients","More and better algae, and more potassium, give bigger epidemics; some cyanobacteria act as medicine against the yeast.",["p23","p11","p19","p40"]],
+["Predators","Fish and Chaoborus remove infected hosts, which can end epidemics but also deplete the host.",["p0","p51","p5","p22"]],
+["Other host species","Ceriodaphnia can dilute disease or amplify it, depending on competition and host demography.",["p24","p28","p61","p56"]],
+["Host evolution","Large epidemics select for resistance and small ones for susceptibility; epidemics also raise the frequency of sex.",["p4","p16","p30"]],
+["Coinfection","A gut microsporidian blocks yeast entry; the order of infection decides which pathogens coexist.",["p44","p55","p39"]]
+];
+document.getElementById("drv").innerHTML=V.map(([h,t,r])=>`<li><b>${esc(h)}</b>${esc(t)} <span>${r.map(cite).join(", ")}</span></li>`).join("");
+
+/* seasonal calendar */
+const M=["J","F","M","A","M","J","J","A","S","O","N","D"];
+const S=[["Yeast","ms",[[7.3,11.2]]],["Pasteuria","pr",[[6.8,10.2]]],["Polycaryum","pl",[[2,5],[9.3,12]]]];
+document.getElementById("cal").innerHTML=`<div class="months"><span></span>${M.map(m=>`<span>${m}</span>`).join("")}</div>`+
+S.map(([l,k,segs])=>`<div class="crow"><span>${l}</span><div class="track">${segs.map(([a,b])=>`<div class="seg" style="left:${a/12*100}%;width:${(b-a)/12*100}%;background:${col(P[k].g)}"></div>`).join("")}</div></div>`).join("");
+
+/* bibliography */
+const state={g:"",q:"",th:""};
+const themes=[...new Set(D.flatMap(d=>d.th))].sort();
+const ts=document.getElementById("th"),qi=document.getElementById("q");
+ts.innerHTML+=themes.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join("");
+const chips=document.getElementById("chips");
+chips.innerHTML=[["","All"],...Object.keys(G).map(k=>[k,G[k].n])].map(([k,l])=>`<button type="button" class="chip" data-g="${k}" aria-pressed="${k===""}">${esc(l)}</button>`).join("");
+const filt=()=>D.filter(d=>(!state.g||d.p.some(p=>P[p].g===state.g))&&(!state.th||d.th.includes(state.th))&&(!state.q||(d.t+" "+d.a+" "+d.f+" "+d.r+" "+d.p.map(p=>P[p].n).join(" ")).toLowerCase().includes(state.q))).sort((a,b)=>b.y-a.y||a.a.localeCompare(b.a));
+const render=()=>{
+  const L=filt();
+  chips.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.g===state.g));
+  document.getElementById("count").textContent=`${L.length} of ${D.length} papers`;
+  document.getElementById("list").innerHTML=L.length?L.map(d=>`<li id="${d.id}"><span class="yr">${d.y}</span><div><a class="t" href="${link(d.doi)}">${esc(d.t)}</a><div class="m">${esc(d.a)} · <i>${esc(d.j)}</i> · ${esc(d.r)}</div><div class="f">${esc(d.f)}</div>${d.p.map(p=>`<span class="tag"><span class="sw" style="background:${col(P[p].g)};width:9px;height:9px"></span>${esc(P[p].s)}</span>`).join("")}${d.th.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div></li>`).join(""):`<li><span></span><div>No papers match. Clear the search or choose another filter.</div></li>`;
+};
+chips.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;state.g=b.dataset.g;render();});
+qi.addEventListener("input",()=>{state.q=qi.value.trim().toLowerCase();render();});
+ts.addEventListener("change",()=>{state.th=ts.value;render();});
+const cb=document.getElementById("copy");
+cb.addEventListener("click",async()=>{const txt=filt().map(d=>`${d.a} (${d.y}). ${d.t}. ${d.j}. https://doi.org/${d.doi}`).join("\n");
+  try{await navigator.clipboard.writeText(txt);cb.textContent="Copied";}catch(err){cb.textContent="Copy blocked";}setTimeout(()=>cb.textContent="Copy citations",1800);});
+render();
+}
+</script>
+</body>
+</html>

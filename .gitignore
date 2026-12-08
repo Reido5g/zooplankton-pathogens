@@ -1,0 +1,10 @@
+# Large or regenerable sequence data: rebuild with pathogen_refs/scripts/
+pathogen_refs/fasta/
+pathogen_refs/genomes/
+pathogen_refs/raw/
+*.fasta
+*.fa
+*.fna
+*.gz
+*.log
+__pycache__/
