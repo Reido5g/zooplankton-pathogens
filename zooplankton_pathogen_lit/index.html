@@ -78,6 +78,10 @@ td code{font-size:13px}
 .gaps li{border-left:3px solid var(--rule);padding-left:14px}
 .gaps b{display:block;margin-bottom:4px}
 .proj{margin-top:28px;border:1px solid var(--rule);border-radius:10px;padding:18px;background:var(--panel)}
+.alt .proj{background:var(--bg)}
+.scroll{overflow-x:auto}
+.srow{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) minmax(0,22em);gap:6px 12px;align-items:center;margin:9px 0;font-size:14px}
+@media(max-width:720px){.srow{grid-template-columns:minmax(0,1fr);margin:12px 0}}
 .proj h3{margin-bottom:8px}
 .proj ul{margin:0;padding-left:20px}
 code{font-size:14px;overflow-wrap:anywhere;background:var(--panel);padding:1px 4px;border-radius:4px}
@@ -107,7 +111,7 @@ footer{font-size:14px;color:var(--mute)}
 <p class="lede">Most of the literature comes from Midwestern lakes, where <i>Daphnia dentifera</i> and its gut-invading yeast have become a model for how lake shape, temperature, light, food, predators and host evolution make or stop an epidemic. Bacteria, microsporidia, oomycetes and chytrids are catching up. Copepods, rotifers, viruses and Canadian waters are barely studied.</p>
 <div class="figs" id="figs"></div>
 </div></header>
-<nav class="scroll" aria-label="Sections"><a href="#map">Evidence map</a><a href="#guide">Pathogen guide</a><a href="#drivers">What drives epidemics</a><a href="#gaps">Gaps</a><a href="#screen">Our screen</a><a href="#gtdb">GTDB</a><a href="#bib">Bibliography</a></nav>
+<nav class="scroll" aria-label="Sections"><a href="#map">Evidence map</a><a href="#guide">Pathogen guide</a><a href="#drivers">What drives epidemics</a><a href="#gaps">Gaps</a><a href="#screen">Contig screen</a><a href="#reads">Raw reads</a><a href="#gtdb">GTDB</a><a href="#bib">Bibliography</a></nav>
 
 <section class="band" id="map"><div class="wrap">
 <div class="maphead"><h2>Papers by pathogen and year</h2><p>Each dot is one paper. Hover for its title, click to jump to it in the bibliography. A paper on two pathogens appears on both rows.</p></div>
@@ -163,11 +167,30 @@ footer{font-size:14px;color:var(--mute)}
 <h3>What the reference view changes</h3>
 <p style="margin:0 0 10px">Read from the contig side, the matches look strong: 21 contigs align over nearly their whole length to <i>Spirobacillus cienkowskii</i>, the best at 96.9% across 15.2 kb. Read from the reference side, the same matches cover only <b>4.5% of that 2.81 Mb chromosome</b>, in 32 short blocks scattered along it, averaging 89% identity.</p>
 <p style="margin:0 0 10px">No pathogen genome in this set is substantially recovered. The highest reference coverage is 13% of one yeast scaffold. Scattered partial coverage at 85–99% identity fits a <i>relative</i> of the reference, or a tiny fraction of a genuine but rare genome, far better than it fits the pathogen being present and assembled.</p>
-<p style="margin:0">To tell those apart: check read coverage over the blocks, see whether the matched contigs bin together, and look at what sits between the blocks. A real, rare genome gives sparse but consistent coverage across the whole reference. A relative gives blocks that stop at conserved genes.</p>
+<p style="margin:0">To tell those apart: map the raw reads directly to the reference genomes, see how widely they spread along each chromosome, and check which samples carry them. A real, rare genome gives sparse but consistent coverage across the whole reference; a relative or repeat piles up on a few conserved loci. That raw-read test is directly below.</p>
 </div>
 </div></section>
 
-<section class="band alt" id="gtdb"><div class="wrap">
+<section class="band alt" id="reads"><div class="wrap">
+<div class="maphead"><h2>Raw reads uncover five <i>Daphnia</i> pathogens — and pinpoint the hotspot samples</h2><p>All 548.6 GB of raw, unfiltered Oxford Nanopore reads across 628 sample barcodes, mapped directly against the 32 pathogen genomes and 1,139 markers with minimap2 (<code>map-ont</code>). Strict hits require a single read aligning ≥1,000 bp at ≥90% gap-compressed identity.</p></div>
+<div class="figs" id="rfigs" style="border-color:var(--rule)"></div>
+<h3 style="margin-top:28px">Where strict raw reads land across each genome</h3>
+<p class="note" style="margin-top:4px">Each genome is scaled from 0% to 100% of its length in 120 equal bins. Real low-abundance parasites scatter reads across the whole genome; repeat or rRNA pileups stack thousands of reads into a single sliver. Hover any bin for position, read count and mean identity.</p>
+<div class="fig" id="rtrackfig" style="min-height:360px"><svg id="rtracksvg" role="img" aria-label="Binned raw-read coverage across pathogen reference genomes"></svg><div class="tip" id="rtip"></div></div>
+<h3 style="margin-top:28px">Genome-wide detections vs. pileups</h3>
+<div class="scroll"><table class="stack" id="rtab"></table></div>
+<h3 style="margin-top:28px">Which freshwater samples carried the most pathogen DNA</h3>
+<p class="note" style="margin-top:4px">Top freshwater sample barcodes ranked by strict genome-wide reads across the five real <i>Daphnia</i> pathogens (excluding soil samples and repeat pileups). <code>FAZ32379_barcode04</code> stands out by more than 10×, carrying both <i>Spirobacillus cienkowskii</i> and <i>Ordospora pajunii</i> in just 1.46 GB of sequencing.</p>
+<div id="rsamp"></div>
+<div class="proj">
+<h3>What the raw reads resolved</h3>
+<p style="margin:0 0 10px"><b>Why five pathogens were missed or faint in the co-assembly.</b> Rare lake parasites sit below Flye’s assembly threshold, so <i>Spirobacillus cienkowskii</i> showed only 4.5% of its chromosome in contigs yet jumps to <b>50.5% strict coverage</b> (273 of 340 10-kb windows; 44.1% on the complete Finland chromosome) in raw reads. Likewise, <i>Pasteuria ramosa</i> looked like conserved-gene noise in contigs, but raw reads contain 30 full-length 2.7–4.2 kb hits spread across 38 of 180 windows at 96.8% mean identity. In addition, the lab’s earlier remapping pipeline stripped fungal sequences via a host/fungus filter (<code>allfungus</code>), hiding yeast and microsporidian depths until the unfiltered reads were mapped directly.</p>
+<p style="margin:0 0 10px"><b>The <i>Metschnikowia</i> yeast mystery solved.</b> Raw reads cover 69.8% (strict) / 75.8% (relaxed) of the 16.06 Mb <i>M. bicuspidata</i> type genome — but <b>93% of those reads (2,330 of 2,504) came from one soil sample (<code>FAR92797_barcode00</code>)</b> and another 170 came from a second soil sample (<code>FAR84289_barcode00</code>) bundled inside <code>input_freshwater</code>. That large yeast signal was a soil yeast, not a lake <i>Daphnia</i> outbreak. The true <i>Daphnia</i> yeast parasite, <i>Australozyma monospora</i>, appears separately in freshwater samples (<code>FBA25823_barcode19</code>, <code>FBA25826_barcode17</code>) as full-length 3.3–7.5 kb reads across distinct scaffolds.</p>
+<p style="margin:0"><b>Caveats on trace detections and pileups.</b> <i>Gurleya vavrai</i> (12,988 strict reads in just 7 of 1,649 windows; 0.07% of the genome) and <i>Hamiltosporidium tvaerminnensis</i> (1,363 reads in 12 of 2,171 windows; 0.13%) are repetitive-locus pileups, not recovered genomes. Conversely, <i>Pasteuria ramosa</i> (30 reads), <i>Australozyma monospora</i> (21 reads), and <i>Daphnia</i> iridescent virus 1 (DIV-1: 9 strict reads across 4 samples, led by 6 full-length 3–6 kb reads covering 6.9% of the 289 kb viral genome in GENICE sample <code>FBA73618_barcode14</code>) are clean genome-wide trace detections that still need independent BLAST verification and host-DNA checks before calling formal species records.</p>
+</div>
+</div></section>
+
+<section class="band" id="gtdb"><div class="wrap">
 <div class="maphead"><h2>Two-thirds of the bacterial contigs have no relative in GTDB — but that is mostly contig length</h2><p>All 808,906 contigs classed as bacterial, each sketched alone and queried against GTDB R232 on a local BBSketch server.</p></div>
 <div class="figs" id="gfigs" style="border-color:var(--rule)"></div>
 <div class="two" style="margin-top:28px">
@@ -188,7 +211,7 @@ footer{font-size:14px;color:var(--mute)}
 <p class="note">Read the headline carefully. Counted by contig, 69% have no match; counted by base pair, 48.8% do, and among contigs over 100 kb only 7% miss. GTDB covers most of the assembled sequence; what it does not cover is concentrated in short, fragmentary contigs. Before treating any of this as novel lineages, the contigs need to be binned, because a bin assembles evidence that a single short contig cannot carry. Only the bacterial fraction was queried; the 304,260 eukaryotic contigs have not been screened.</p>
 </div></section>
 
-<section class="band" id="bib"><div class="wrap">
+<section class="band alt" id="bib"><div class="wrap">
 <h2>Bibliography</h2>
 <div class="controls">
 <input type="search" id="q" placeholder="Search title, author, finding" aria-label="Search bibliography">
@@ -200,7 +223,7 @@ footer{font-size:14px;color:var(--mute)}
 <ol class="bib" id="list"></ol>
 </div></section>
 
-<footer class="band alt"><div class="wrap">Compiled from PubMed records retrieved on 8 Dec 2026. Each finding paraphrases that paper's abstract; follow the DOI for the full study.</div></footer>
+<footer class="band"><div class="wrap">Literature compiled from PubMed records retrieved on 8 Dec 2026 (each finding paraphrases that paper's abstract; follow the DOI for the full study). Metagenome contig, raw-read, and GTDB R232 screens run 8 Dec 2026.</div></footer>
 
 <script>
 {
@@ -417,6 +440,64 @@ const shw=el=>{const d=TR[+el.dataset.i];tt.innerHTML=`<b>${esc(d.label)}</b><br
 ts.addEventListener("pointerover",e=>{if(e.target.classList.contains("blk"))shw(e.target)});
 ts.addEventListener("pointerout",()=>tt.style.opacity=0);}
 
+/* raw-read screen: minimap2 map-ont, 2026-12-08, 628 sample barcodes (548.6 GB) */
+{const RTR=[{"label":"Spirobacillus cienkowskii","k":"sc","note":"2.81 Mb complete chromosome \u00b7 44.1% strict (50.5% on US strain)","len":2806830,"cov":44.1,"n":120,"b":[[0,10,0.942],[1,7,0.946],[2,12,0.962],[3,15,0.967],[4,6,0.968],[5,7,0.96],[6,8,0.95],[7,3,0.951],[8,10,0.947],[9,16,0.949],[10,7,0.963],[11,6,0.968],[12,7,0.964],[13,5,0.96],[14,4,0.953],[15,3,0.931],[16,16,0.94],[17,5,0.963],[18,9,0.972],[19,14,0.931],[20,4,0.937],[21,6,0.945],[22,5,0.969],[23,2,0.965],[24,6,0.95],[25,2,0.957],[26,3,0.935],[27,6,0.95],[28,8,0.954],[29,8,0.941],[30,4,0.975],[31,1,0.929],[32,7,0.953],[33,7,0.96],[34,6,0.959],[35,9,0.956],[36,7,0.935],[37,3,0.957],[38,9,0.965],[39,3,0.955],[40,2,0.936],[41,3,0.934],[42,2,0.947],[43,4,0.928],[44,4,0.954],[45,6,0.936],[46,7,0.941],[47,5,0.939],[48,4,0.974],[49,8,0.939],[50,2,0.968],[51,8,0.963],[52,8,0.934],[53,6,0.929],[54,6,0.964],[55,4,0.955],[56,6,0.97],[57,4,0.956],[59,3,0.957],[60,1,0.964],[61,4,0.973],[62,4,0.94],[63,5,0.961],[64,6,0.951],[65,6,0.946],[66,8,0.954],[67,6,0.951],[68,5,0.978],[69,8,0.973],[71,7,0.971],[72,3,0.944],[73,2,0.946],[74,4,0.925],[75,6,0.953],[76,6,0.951],[77,3,0.955],[78,4,0.927],[79,3,0.963],[80,8,0.947],[81,4,0.974],[82,3,0.955],[83,4,0.96],[84,3,0.98],[85,2,0.948],[86,4,0.944],[87,7,0.967],[88,7,0.973],[90,3,0.95],[91,7,0.958],[92,7,0.957],[93,4,0.954],[94,2,0.941],[95,10,0.933],[96,11,0.933],[97,9,0.969],[98,2,0.927],[99,1,0.935],[100,3,0.93],[101,6,0.954],[102,8,0.943],[103,5,0.944],[104,3,0.941],[105,12,0.979],[106,14,0.954],[107,8,0.965],[108,5,0.95],[109,4,0.949],[110,6,0.945],[111,3,0.956],[112,4,0.947],[113,14,0.939],[114,9,0.961],[115,10,0.955],[116,7,0.968],[117,6,0.952],[118,10,0.954],[119,6,0.948]]},{"label":"Ordospora pajunii","k":"op","note":"2.21 Mb genome \u00b7 11.6% strict across 81/234 windows","len":2206487,"cov":11.6,"n":120,"b":[[2,5,0.983],[11,5,0.963],[12,3,0.963],[13,1,0.911],[15,2,0.984],[16,3,0.985],[19,3,0.977],[22,3,0.98],[23,2,0.977],[24,1,0.979],[30,2,0.958],[31,1,0.994],[33,2,0.983],[34,2,0.976],[35,2,0.976],[36,2,0.964],[37,1,0.994],[38,1,0.994],[49,2,0.983],[50,1,0.94],[55,1,0.96],[58,5,0.987],[61,1,0.988],[62,1,0.989],[64,2,0.975],[65,2,0.993],[66,2,0.993],[67,2,0.985],[68,3,0.975],[69,1,0.983],[70,1,0.983],[71,1,0.99],[72,1,0.99],[74,5,0.991],[75,4,0.99],[77,1,0.961],[78,1,0.983],[79,3,0.976],[80,2,0.972],[83,1,0.941],[85,2,0.992],[88,2,0.981],[89,1,0.987],[91,3,0.978],[93,1,0.949],[94,1,0.993],[95,3,0.958],[96,3,0.958],[97,1,0.996],[98,1,0.996],[99,1,0.963],[101,1,0.99],[102,1,0.995],[103,1,0.995],[106,1,0.994],[107,1,0.994],[109,2,0.985],[110,5,0.987],[111,4,0.985],[112,1,0.988],[115,2,0.992],[119,7,0.96]]},{"label":"Pasteuria ramosa","k":"pr","note":"1.80 Mb complete chromosome \u00b7 5.6% strict across 38/180 windows","len":1797082,"cov":5.6,"n":120,"b":[[0,1,0.983],[1,1,0.986],[6,1,0.959],[7,2,0.965],[9,1,0.974],[10,1,0.974],[13,1,0.976],[23,1,0.926],[26,1,0.973],[31,1,0.962],[32,1,0.962],[36,1,0.988],[38,1,0.984],[42,1,0.959],[45,1,0.98],[47,1,0.944],[49,1,0.97],[50,2,0.976],[51,1,0.982],[62,1,0.982],[63,1,0.982],[66,1,0.975],[75,2,0.98],[79,1,0.978],[80,2,0.982],[81,2,0.982],[84,1,0.986],[85,1,0.986],[96,1,0.956],[97,1,0.972],[100,1,0.989],[111,3,0.921],[116,1,0.972]]},{"label":"Daphnia iridescent virus 1","k":"gv","note":"0.29 Mb viral genome \u00b7 8.9% strict (13.1% relaxed) in 10/29 windows","len":288858,"cov":8.9,"n":120,"b":[[23,1,0.931],[24,2,0.931],[25,2,0.931],[32,1,0.942],[33,1,0.942],[66,1,0.913],[67,1,0.913],[68,1,0.913],[86,1,0.946],[87,1,0.946],[100,1,0.932],[101,1,0.932],[102,2,0.936],[103,1,0.941],[104,1,0.926],[105,1,0.926]]},{"label":"Australozyma monospora","k":"ms","note":"10.95 Mb Daphnia yeast \u00b7 0.56% strict (trace, 19/1,458 windows)","len":10952957,"cov":0.56,"n":120,"b":[[31,1,0.964],[34,1,0.956],[44,1,0.965],[46,2,0.975],[58,1,0.964],[65,1,0.968],[69,1,0.975],[85,1,0.966],[88,1,0.958],[96,5,0.948],[98,1,0.967],[100,1,0.964],[112,1,0.916],[115,3,0.907]]},{"label":"Metschnikowia bicuspidata (soil)","k":"ms","note":"16.06 Mb type genome \u00b7 69.8% strict \u2014 93% from soil FAR92797","len":16055203,"cov":69.8,"n":120,"b":[[0,15,0.942],[1,22,0.938],[2,15,0.944],[3,26,0.942],[4,27,0.938],[5,23,0.946],[6,20,0.942],[7,24,0.94],[8,28,0.939],[9,27,0.937],[10,20,0.939],[11,21,0.937],[12,25,0.941],[13,27,0.936],[14,21,0.94],[15,26,0.94],[16,27,0.942],[17,20,0.934],[18,26,0.94],[19,20,0.943],[20,31,0.94],[21,23,0.934],[22,22,0.939],[23,22,0.938],[24,16,0.942],[25,20,0.939],[26,28,0.934],[27,31,0.941],[28,35,0.939],[29,27,0.937],[30,26,0.939],[31,31,0.945],[32,34,0.938],[33,25,0.936],[34,27,0.938],[35,24,0.939],[36,21,0.946],[37,33,0.942],[38,33,0.941],[39,30,0.943],[40,20,0.94],[41,76,0.935],[42,20,0.925],[43,22,0.937],[44,18,0.934],[45,16,0.94],[46,23,0.944],[47,26,0.939],[48,21,0.935],[49,19,0.942],[50,21,0.933],[51,25,0.94],[52,27,0.942],[53,30,0.939],[54,25,0.936],[55,18,0.939],[56,14,0.933],[57,26,0.94],[58,28,0.939],[59,22,0.937],[60,30,0.945],[61,30,0.94],[62,22,0.94],[63,20,0.939],[64,23,0.943],[65,24,0.941],[66,20,0.941],[67,30,0.934],[68,30,0.94],[69,27,0.94],[70,25,0.935],[71,25,0.933],[72,25,0.943],[73,16,0.949],[74,22,0.94],[75,26,0.94],[76,27,0.94],[77,19,0.941],[78,27,0.939],[79,18,0.938],[80,33,0.949],[81,23,0.94],[82,10,0.938],[83,23,0.942],[84,22,0.94],[85,22,0.939],[86,16,0.936],[87,28,0.937],[88,27,0.942],[89,29,0.946],[90,25,0.936],[91,23,0.934],[92,18,0.935],[93,25,0.936],[94,22,0.946],[95,18,0.937],[96,18,0.944],[97,39,0.941],[98,23,0.941],[99,22,0.945],[100,28,0.938],[101,21,0.939],[102,24,0.937],[103,32,0.942],[104,19,0.938],[105,34,0.934],[106,28,0.934],[107,20,0.934],[108,29,0.933],[109,25,0.945],[110,32,0.94],[111,28,0.937],[112,30,0.941],[113,22,0.944],[114,25,0.94],[115,33,0.936],[116,24,0.942],[117,31,0.939],[118,30,0.937],[119,19,0.95]]},{"label":"Gurleya vavrai (pileup)","k":"op","note":"16.37 Mb genome \u00b7 12,988 reads in just 7/1,649 windows (0.07%)","len":16368052,"cov":0.07,"n":120,"b":[[42,1,0.903],[55,20,0.966],[65,2,0.937],[73,11,0.956],[89,2,0.938],[112,22099,0.976]]},{"label":"Hamiltosporidium tvaerm. (pileup)","k":"op","note":"21.64 Mb genome \u00b7 1,363 reads in just 12/2,171 windows (0.13%)","len":21638905,"cov":0.13,"n":120,"b":[[6,38,0.946],[21,1070,0.99],[25,1,0.961],[43,1,0.926],[63,1,0.97],[68,2,0.94],[69,40,0.979],[76,1,0.942],[101,70,0.991]]}];
+document.getElementById("rfigs").innerHTML=[
+["548.6 GB","raw reads across 628 sample barcodes"],["50.5%","of <i>Spirobacillus</i> covered (vs. 4.5% in contigs)"],["5","<i>Daphnia</i> pathogens with genome-wide hits"],["FAZ32379_bc04","top lake hotspot (449 <i>Spirobacillus</i> + 37 <i>O. pajunii</i>)"]
+].map(([v,l])=>`<div><b style="color:var(--ink)">${v}</b><span style="color:var(--mute)">${l}</span></div>`).join("");
+const rts=document.getElementById("rtracksvg"),rtf=document.getElementById("rtrackfig"),rtt=document.getElementById("rtip");
+const drawR=()=>{const W=rts.clientWidth,narrow=W<620,L=narrow?10:250,R=narrow?56:80,T=narrow?6:10;
+ const rh=narrow?56:42,H=RTR.length*rh+T+24;rtf.style.minHeight=H+"px";
+ const plotW=Math.max(80,W-L-R);let o="";
+ RTR.forEach((d,i)=>{const y=T+i*rh+(narrow?22:0),bh=narrow?13:15,bw=plotW/d.n;
+  if(narrow){o+=`<text x="${L}" y="${y-8}">${esc(d.label)}</text>`}
+  else{o+=`<text x="${L-12}" y="${y+bh/2+5}" text-anchor="end">${esc(d.label)}</text>`}
+  o+=`<rect x="${L}" y="${y}" width="${plotW}" height="${bh}" rx="3" fill="var(--bg)" stroke="var(--rule)"/>`;
+  d.b.forEach(([bi,cnt,id])=>{const x=L+bi*bw,w=Math.max(2,bw+0.3);
+   const op=Math.min(1,0.38+0.18*Math.log2(cnt+1));
+   o+=`<rect class="rblk" data-i="${i}" data-bi="${bi}" data-c="${cnt}" data-id="${id}" x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${bh}" rx="1" fill="${col(P[d.k].g)}" fill-opacity="${op.toFixed(2)}"><title>${esc(d.label)}: ${cnt} strict reads (${(100*id).toFixed(1)}% id)</title></rect>`});
+  o+=`<text class="ax" x="${W-R+6}" y="${y+bh/2+5}">${d.cov}%</text>`;
+  if(!narrow)o+=`<text class="ax" x="${L+4}" y="${y+bh+14}">${esc(d.note)}</text>`});
+ const yb=T+RTR.length*rh+(narrow?12:6);
+ [0,25,50,75,100].forEach(pct=>{o+=`<text class="ax" x="${L+plotW*pct/100}" y="${yb+10}" text-anchor="middle">${pct}%</text>`});
+ rts.innerHTML=o};
+const rtro=new ResizeObserver(drawR);rtro.observe(rts);
+const rshw=el=>{const d=RTR[+el.dataset.i],bi=+el.dataset.bi,s=Math.round(bi*d.len/d.n/1000),e=Math.round((bi+1)*d.len/d.n/1000);
+ rtt.innerHTML=`<b>${esc(d.label)}</b><br>${s.toLocaleString("en-US")}\u2013${e.toLocaleString("en-US")} kb (${Math.round(bi*100/d.n)}% along genome)<br>${(+el.dataset.c).toLocaleString("en-US")} strict alignments \u00b7 ${(100*el.dataset.id).toFixed(1)}% mean id`;
+ rtt.style.opacity=1;const fb=rtf.getBoundingClientRect(),cb=el.getBoundingClientRect();
+ let lx=cb.left-fb.left+10;if(lx>fb.width-270)lx=Math.max(0,fb.width-275);rtt.style.left=lx+"px";rtt.style.top=(cb.top-fb.top+20)+"px"};
+rts.addEventListener("pointerover",e=>{if(e.target.classList.contains("rblk"))rshw(e.target)});
+rts.addEventListener("pointerout",()=>rtt.style.opacity=0);
+
+const RTAB=[
+["Spirobacillus cienkowskii","sc","826 (90)","50.5%","273 / 340","95.6%","FAZ32379_barcode04 (449)","Genome-wide (US D. dentifera ref; 44.1% on Finland chr.)"],
+["Ordospora pajunii","op","101 (19)","11.6%","81 / 234","97.8%","FAZ32379_barcode04 (37)","Genome-wide; co-occurs with Spirobacillus"],
+["Pasteuria ramosa","pr","30 (11)","5.6%","38 / 180","96.8%","FAZ82513_barcode16 (11)","Trace genome-wide (2.7\u20134.2 kb reads); missed in contigs"],
+["Daphnia iridescent virus 1","gv","9 (4)","8.9%","10 / 29","93.5%","FBA73618_barcode14 (6)","Trace viral genome (13.1% relaxed); needs BLAST check"],
+["Australozyma monospora","ms","21 (8)","0.56%","19 / 1,458","95.1%","FBA25826_barcode17 (9)","Trace true Daphnia yeast (3.3\u20137.5 kb unique reads)"],
+["Metschnikowia bicuspidata","ms","2,504 (4)","69.8%","1,504 / 1,639","94.0%","FAR92797_barcode00 (2,330)","Soil sample bundled in input_freshwater, not lake water"],
+["Gurleya vavrai","op","12,988 (288)","0.07%","7 / 1,649","97.7%","FBA24438_barcode03 (1,004)","Pileup on <0.1% of genome (not recovered)"],
+["Hamiltosporidium tvaerm.","op","1,363 (168)","0.13%","12 / 2,171","98.8%","FAZ82360_barcode17 (141)","Pileup on 0.13% of genome (not recovered)"]
+];
+document.getElementById("rtab").innerHTML=`<thead><tr><th style="text-align:left">Pathogen</th><th style="text-align:right">Strict reads (samples)</th><th style="text-align:right">Genome covered</th><th style="text-align:right">10 kb windows</th><th style="text-align:right">Mean id</th><th style="text-align:left">Top sample</th><th style="text-align:left">Reading / caveat</th></tr></thead><tbody>`+
+RTAB.map(r=>`<tr><td><span class="sw" style="background:${col(P[r[1]].g)}"></span> <i>${esc(r[0])}</i></td><td style="text-align:right;font-variant-numeric:tabular-nums">${esc(r[2])}</td><td style="text-align:right;font-variant-numeric:tabular-nums"><b>${esc(r[3])}</b></td><td style="text-align:right;font-variant-numeric:tabular-nums">${esc(r[4])}</td><td style="text-align:right;font-variant-numeric:tabular-nums">${esc(r[5])}</td><td><code>${esc(r[6])}</code></td><td style="color:var(--mute);font-size:14px">${esc(r[7])}</td></tr>`).join("")+`</tbody>`;
+
+const RSAMP=[
+["FAZ32379_barcode04","LWW · 1.46 GB",486,"sc","449 Spirobacillus (41.9%) + 37 O. pajunii (4.9%)"],
+["FAZ84499_barcode10","LWW · 5.35 GB",41,"sc","40 Spirobacillus (3.0%) + 1 O. pajunii"],
+["FAZ82513_barcode16","LWW · 11.0 GB",22,"pr","11 Pasteuria (1.8%, 12 wins) + 11 Spirobacillus"],
+["FBA70766_barcode03","freshwater · 1.05 GB",22,"sc","22 Spirobacillus (2.3%)"],
+["FAZ84499_barcode17","LWW · 3.37 GB",20,"sc","20 Spirobacillus (1.8%)"],
+["FBA28677_barcode19","freshwater · 1.34 GB",16,"op","14 O. pajunii (1.9%) + 2 Spirobacillus"],
+["FBA25826_barcode15","freshwater · 2.03 GB",15,"sc","14 Spirobacillus (1.3%) + 1 Pasteuria"],
+["FBA28677_barcode22","freshwater · 1.45 GB",14,"op","8 O. pajunii (1.0%) + 6 Spirobacillus"],
+["FBA25826_barcode17","freshwater · 2.61 GB",10,"ms","9 Australozyma (6 wins) + 1 Spirobacillus"],
+["FBA73618_barcode14","GENICE · 1.67 GB",6,"gv","6 strict DIV-1 viral reads (6.9%, 8/29 wins)"],
+["FBA25823_barcode19","LWW · 0.40 GB",5,"ms","5 Australozyma (4.5\u20137.5 kb, 5 scaffolds)"]
+];
+const smx=Math.max(...RSAMP.map(d=>d[2]));
+document.getElementById("rsamp").innerHTML=RSAMP.map(d=>`<div class="srow"><span><code>${esc(d[0])}</code> <span style="color:var(--mute);font-size:12px">${esc(d[1])}</span></span><span style="display:block;height:14px;background:var(--bg);border-radius:4px"><span style="display:block;height:14px;width:${Math.max(2,100*Math.log10(d[2]+1)/Math.log10(smx+1))}%;background:${col(P[d[3]].g)};border-radius:4px"></span></span><span style="color:var(--mute)">${esc(d[4])}</span></div>`).join("")+`<p class="note">Bar lengths use a log scale so both the 486-read outlier (<code>FAZ32379_barcode04</code>) and trace hotspot samples remain readable.</p>`;}
+
 /* GTDB R232 screen of the Tiara-bacterial contigs, 2026-12-08 */
 {const PHY=[["Pseudomonadota",86961],["Bacteroidota",66752],["Actinomycetota",29021],["Verrucomicrobiota",15767],["Planctomycetota",13965],["Cyanobacteriota",13888],["Bacillota",6274],["Desulfobacterota",4423],["Chloroflexota",2218],["Nitrospirota",2079],["Bdellovibrionota",1586],["Acidobacteriota",1549],["60 other phyla",8618]];
 const ANI=[["\u226599%",15804],["97.5\u201399%",39523],["95\u201397.5%",78245],["90\u201395%",97812],["85\u201390%",19919],["<85%",1798]];
@@ -424,7 +505,7 @@ const LEN=[["2\u20135 kb",84.0,269898],["5\u201320 kb",65.6,476908],["20\u201310
 document.getElementById("gfigs").innerHTML=[
 ["808,906","bacterial contigs queried, 8.28 Gbp"],["31%","matched something in GTDB"],["51%","of base pairs matched"],["15,804","contigs at \u226599% identity"]
 ].map(([v,l])=>`<div><b style="color:var(--ink)">${v}</b><span style="color:var(--mute)">${l}</span></div>`).join("");
-const rowbar=(lab,val,max,c,txt)=>`<div style="display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) max-content;gap:10px;align-items:center;margin:7px 0;font-size:15px"><span>${esc(lab)}</span><span style="display:block;height:15px;background:var(--bg);border-radius:4px"><span style="display:block;height:15px;width:${Math.max(1.5,100*val/max)}%;background:${c};border-radius:4px"></span></span><span style="white-space:nowrap;font-variant-numeric:tabular-nums">${txt}</span></div>`;
+const rowbar=(lab,val,max,c,txt)=>`<div style="display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) max-content;gap:10px;align-items:center;margin:7px 0;font-size:15px"><span>${esc(lab)}</span><span style="display:block;height:15px;background:var(--panel);border-radius:4px"><span style="display:block;height:15px;width:${Math.max(1.5,100*val/max)}%;background:${c};border-radius:4px"></span></span><span style="white-space:nowrap;font-variant-numeric:tabular-nums">${txt}</span></div>`;
 const pmx=Math.max(...PHY.map(d=>d[1]));
 document.getElementById("gphy").innerHTML=PHY.map((d,i)=>rowbar(d[0],d[1],pmx,i===PHY.length-1?"var(--mute)":col("chyt"),d[1].toLocaleString("en-US"))).join("");
 const amx=Math.max(...ANI.map(d=>d[1]));
