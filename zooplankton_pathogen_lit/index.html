@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zooplankton Pathogens Literature</title>
-<meta name="claude:search" content="A literature explorer on pathogens and parasites of freshwater zooplankton in North American lakes. Readers browse an evidence map of papers by pathogen and year, a field guide to each pathogen, the drivers of epidemics, research gaps, and a searchable bibliography with DOI links. It looks like a limnology review plate in deep lake colours, with dot timelines and filterable reference lists.">
+<meta name="claude:search" content="A literature explorer on pathogens and parasites of freshwater zooplankton in North American lakes. Readers browse an evidence map of papers by pathogen and year, a field guide to each pathogen, the drivers of epidemics, research gaps, the results of a sequence screen of a lake metagenome, and a searchable bibliography with DOI links. It looks like a limnology review plate in deep lake colours, with dot timelines and filterable reference lists.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -48,6 +48,10 @@ svg circle{cursor:pointer;stroke:var(--bg);stroke-width:2px}
 svg circle:hover,svg circle:focus{stroke:var(--ink)}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:6px;font-size:13px;line-height:1.35;max-width:300px;opacity:0;transition:opacity .12s}
 .note{font-size:13px;color:var(--mute);margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:10px}
+th{font-weight:600;color:var(--mute);font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--rule)}
+td code{font-size:13px}
 .alt{background:var(--panel)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:18px}
 .card{background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:18px}
@@ -103,7 +107,7 @@ footer{font-size:14px;color:var(--mute)}
 <p class="lede">Most of the literature comes from Midwestern lakes, where <i>Daphnia dentifera</i> and its gut-invading yeast have become a model for how lake shape, temperature, light, food, predators and host evolution make or stop an epidemic. Bacteria, microsporidia, oomycetes and chytrids are catching up. Copepods, rotifers, viruses and Canadian waters are barely studied.</p>
 <div class="figs" id="figs"></div>
 </div></header>
-<nav class="scroll" aria-label="Sections"><a href="#map">Evidence map</a><a href="#guide">Pathogen guide</a><a href="#drivers">What drives epidemics</a><a href="#gaps">Gaps</a><a href="#bib">Bibliography</a></nav>
+<nav class="scroll" aria-label="Sections"><a href="#map">Evidence map</a><a href="#guide">Pathogen guide</a><a href="#drivers">What drives epidemics</a><a href="#gaps">Gaps</a><a href="#screen">Our screen</a><a href="#bib">Bibliography</a></nav>
 
 <section class="band" id="map"><div class="wrap">
 <div class="maphead"><h2>Papers by pathogen and year</h2><p>Each dot is one paper. Hover for its title, click to jump to it in the bibliography. A paper on two pathogens appears on both rows.</p></div>
@@ -141,14 +145,17 @@ footer{font-size:14px;color:var(--mute)}
 <li><b>Names in databases</b>The <i>Daphnia</i> yeast is not <i>Metschnikowia bicuspidata</i> as the name is now defined. Whole-genome data place it in <i>Australozyma</i>, as <i>A. monospora</i> sp. nov. <a href="https://doi.org/10.1093/femsyr/foaf041">(Lachance 2025)</a>. GenBank records under the old name can be either organism.</li>
 <li><b>Measuring the pathogen, not the host</b>Digital PCR of spores in lake water showed outbreaks are preceded by rising spore concentrations, for five parasites in six Michigan lakes <a href="https://doi.org/10.1002/ecy.4235">(Davenport 2024)</a>. Metagenomics of whole lake samples could extend this to unknown pathogens.</li>
 </ul>
-<div class="proj">
-<h3>Relevance to our nanopore freshwater metagenomes</h3>
-<ul>
-<li><i>Spirobacillus cienkowskii</i> has a complete genome: a 2.81 Mbp circle with 2,486 genes <a href="https://doi.org/10.1099/mgen.0.001463">(Angst 2025)</a>. The earlier draft was assembled from <i>Daphnia</i> hemolymph metagenome reads, at 32.1% GC <a href="https://doi.org/10.1128/MRA.01175-18">(Bresciani 2018)</a>. A low-GC bin of about that size is worth checking.</li>
-<li>The yeast, the microsporidia, the oomycete and the chytrid are eukaryotes. Look for them in the <code>mag_freshwater/eukaryotic</code> outputs and with rRNA markers, not in the prokaryotic MAGs.</li>
-<li>Reference sequences for these pathogens are being collected into <code>/data/project_reid/pathogen_refs/</code> to screen contigs and reads.</li>
-</ul>
-</div>
+</div></section>
+
+<section class="band" id="screen"><div class="wrap">
+<div class="maphead"><h2>What a freshwater nanopore co-assembly contains</h2><p>Every contig of a 11.9 Gbp Oxford Nanopore co-assembly, mapped with minimap2 (<code>asm20</code>) against the 32 pathogen genomes and 1,139 marker sequences collected for this project.</p></div>
+<div class="figs" id="sfigs" style="border-color:var(--rule)"></div>
+<h3 style="margin-top:28px">Sequence matched, by reference</h3>
+<p class="note" style="margin-top:4px">Contigs at least half covered at 90% identity or better. Bar length is total contig bases; the figure beside it is the best identity found.</p>
+<div id="sbars"></div>
+<h3 style="margin-top:28px">Strongest candidates</h3>
+<div class="scroll"><table class="stack" id="stab"></table></div>
+<p class="note">How to read this: a long contig aligning over nearly all its length at high identity is real evidence. Short marker-only hits, and the <i>Catenaria</i>, <i>Coelomomyces</i> and <i>Amoebidium</i> references collected at genus level, pick up relatives and background. <i>Pasteuria ramosa</i> drew 100 contigs but each over only 0.2–6% of its length at about 82% identity, which is shared gene content, not the parasite. These are unbinned co-assembly contigs: binning and read coverage are still needed before calling any pathogen present.</p>
 </div></section>
 
 <section class="band" id="bib"><div class="wrap">
@@ -330,6 +337,31 @@ const M=["J","F","M","A","M","J","J","A","S","O","N","D"];
 const S=[["Yeast","ms",[[7.3,11.2]]],["Pasteuria","pr",[[6.8,10.2]]],["Polycaryum","pl",[[2,5],[9.3,12]]]];
 document.getElementById("cal").innerHTML=`<div class="months"><span></span>${M.map(m=>`<span>${m}</span>`).join("")}</div>`+
 S.map(([l,k,segs])=>`<div class="crow"><span>${l}</span><div class="track">${segs.map(([a,b])=>`<div class="seg" style="left:${a/12*100}%;width:${(b-a)/12*100}%;background:${col(P[k].g)}"></div>`).join("")}</div></div>`).join("");
+
+/* screen results: minimap2 asm20, 2026-12-08, mag_freshwater co-assembly */
+const SC=[
+["Metschnikowia-like yeast (type material)","ms","G",91,66,1724809,.9884,"contig_0011736",61271,1,.963],
+["Metschnikowia-like yeast (other strains)","ms","G",132,68,1507328,.9901,"contig_0006893",83806,1,.917],
+["Spirobacillus cienkowskii","sc","G",52,21,129282,.9963,"contig_0126243",15242,1,.969],
+["Pythiaceae sp. (oomycete marker)","bp","M",20,5,50603,.9968,"contig_0251072",10398,.68,.973],
+["Gurleya vavrai","op","G",31,7,35817,.9908,"contig_0405714",7792,.54,.925],
+["Ordospora pajunii","op","G",3,3,17786,.9908,"contig_0576479",6142,.97,.990],
+["Amoebidium parasiticum","mu","M",163,1,12099,.9609,"contig_0194015",12099,.96,.931],
+["Hamiltosporidium tvaerminnensis","op","G",18,4,8888,.9928,"contig_1099559",3227,.57,.941],
+["Catenaria (genus)","pl","G",28,1,5125,.9168,"contig_0722994",5125,.59,.917],
+["Glugoides intestinalis","op","G",10,1,3692,.9864,"contig_1066938",3692,1,.960],
+["Mitosporidium daphniae","op","G",63,1,2682,.9501,"contig_1242362",2682,.50,.901],
+["Coelomomyces (genus)","pl","G",18,1,2119,.9576,"contig_1380950",2119,.67,.923]
+].map(r=>({name:r[0],k:r[1],ty:r[2],hit:r[3],strong:r[4],bp:r[5],best:r[6],top:r[7],tlen:r[8],tfrac:r[9],tid:r[10]}));
+document.getElementById("sfigs").innerHTML=[
+["11.9 Gbp","co-assembly screened, 1,489,348 contigs"],["610","contigs with any match"],["131","at ≥50% length and ≥90% identity"],["21","contigs matching <i>Spirobacillus</i>"]
+].map(([v,l])=>`<div><b style="color:var(--ink)">${v}</b><span style="color:var(--mute)">${l}</span></div>`).join("");
+const mx=Math.max(...SC.map(d=>d.bp));
+document.getElementById("sbars").innerHTML=SC.map(d=>`<div style="display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) max-content;gap:10px;align-items:center;margin:9px 0;font-size:15px">
+<span>${esc(d.name)}</span><span style="display:block;height:16px;background:var(--panel);border-radius:4px"><span style="display:block;height:16px;width:${Math.max(2,100*d.bp/mx)}%;background:${col(P[d.k].g)};border-radius:4px"></span></span>
+<span style="white-space:nowrap;font-variant-numeric:tabular-nums">${(d.bp/1000).toFixed(0)} kb · ${(100*d.best).toFixed(1)}%</span></div>`).join("");
+document.getElementById("stab").innerHTML=`<thead><tr><th style="text-align:left">Reference</th><th style="text-align:left">Evidence</th><th style="text-align:left">Longest contig</th><th style="text-align:right">Length</th><th style="text-align:right">Covered</th><th style="text-align:right">Identity</th></tr></thead><tbody>`+
+SC.filter(d=>d.strong>=3).map(d=>`<tr><td><span class="sw" style="background:${col(P[d.k].g)}"></span> ${esc(d.name)}</td><td>${d.ty==="G"?"genome":"marker"} · ${d.strong} of ${d.hit} contigs</td><td><code>${esc(d.top)}</code></td><td style="text-align:right;font-variant-numeric:tabular-nums">${d.tlen.toLocaleString("en-US")} bp</td><td style="text-align:right;font-variant-numeric:tabular-nums">${(100*d.tfrac).toFixed(0)}%</td><td style="text-align:right;font-variant-numeric:tabular-nums">${(100*d.tid).toFixed(1)}%</td></tr>`).join("")+`</tbody>`;
 
 /* bibliography */
 const state={g:"",q:"",th:""};
