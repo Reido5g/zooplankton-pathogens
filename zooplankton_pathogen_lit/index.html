@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zooplankton Pathogens Literature</title>
-<meta name="claude:search" content="A literature explorer on pathogens and parasites of freshwater zooplankton in North American lakes. Readers browse an evidence map of papers by pathogen and year, a field guide to each pathogen, the drivers of epidemics, research gaps, the results of a sequence screen of a lake metagenome, and a searchable bibliography with DOI links. It looks like a limnology review plate in deep lake colours, with dot timelines and filterable reference lists.">
+<meta name="claude:search" content="A literature explorer on pathogens and parasites of freshwater zooplankton in North American lakes. Readers browse an evidence map of papers by pathogen and year, a field guide to each pathogen, the drivers of epidemics, research gaps, the results of sequence screens of a lake metagenome against pathogen references and GTDB, and a searchable bibliography with DOI links. It looks like a limnology review plate in deep lake colours, with dot timelines and filterable reference lists.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -107,7 +107,7 @@ footer{font-size:14px;color:var(--mute)}
 <p class="lede">Most of the literature comes from Midwestern lakes, where <i>Daphnia dentifera</i> and its gut-invading yeast have become a model for how lake shape, temperature, light, food, predators and host evolution make or stop an epidemic. Bacteria, microsporidia, oomycetes and chytrids are catching up. Copepods, rotifers, viruses and Canadian waters are barely studied.</p>
 <div class="figs" id="figs"></div>
 </div></header>
-<nav class="scroll" aria-label="Sections"><a href="#map">Evidence map</a><a href="#guide">Pathogen guide</a><a href="#drivers">What drives epidemics</a><a href="#gaps">Gaps</a><a href="#screen">Our screen</a><a href="#bib">Bibliography</a></nav>
+<nav class="scroll" aria-label="Sections"><a href="#map">Evidence map</a><a href="#guide">Pathogen guide</a><a href="#drivers">What drives epidemics</a><a href="#gaps">Gaps</a><a href="#screen">Our screen</a><a href="#gtdb">GTDB</a><a href="#bib">Bibliography</a></nav>
 
 <section class="band" id="map"><div class="wrap">
 <div class="maphead"><h2>Papers by pathogen and year</h2><p>Each dot is one paper. Hover for its title, click to jump to it in the bibliography. A paper on two pathogens appears on both rows.</p></div>
@@ -165,6 +165,27 @@ footer{font-size:14px;color:var(--mute)}
 <p style="margin:0 0 10px">No pathogen genome in this set is substantially recovered. The highest reference coverage is 13% of one yeast scaffold. Scattered partial coverage at 85–99% identity fits a <i>relative</i> of the reference, or a tiny fraction of a genuine but rare genome, far better than it fits the pathogen being present and assembled.</p>
 <p style="margin:0">To tell those apart: check read coverage over the blocks, see whether the matched contigs bin together, and look at what sits between the blocks. A real, rare genome gives sparse but consistent coverage across the whole reference. A relative gives blocks that stop at conserved genes.</p>
 </div>
+</div></section>
+
+<section class="band alt" id="gtdb"><div class="wrap">
+<div class="maphead"><h2>Two-thirds of the bacterial contigs have no relative in GTDB — but that is mostly contig length</h2><p>All 808,906 contigs classed as bacterial, each sketched alone and queried against GTDB R232 on a local BBSketch server.</p></div>
+<div class="figs" id="gfigs" style="border-color:var(--rule)"></div>
+<div class="two" style="margin-top:28px">
+<div>
+<h3>What was identified</h3>
+<p class="note" style="margin-top:4px">Contigs assigned to each phylum. 60 further phyla hold the remaining 8,618 contigs.</p>
+<div id="gphy"></div>
+</div>
+<div>
+<h3>How close the matches are</h3>
+<p class="note" style="margin-top:4px">Average nucleotide identity of the 253,101 contigs that matched something.</p>
+<div id="gani"></div>
+<h3 style="margin-top:22px">The no-hit rate is a length effect</h3>
+<p class="note" style="margin-top:4px">Share of contigs with no GTDB match, by contig length. A short contig yields few sketch hashes, so it can miss for want of signal rather than for want of a relative.</p>
+<div id="glen"></div>
+</div>
+</div>
+<p class="note">Read the headline carefully. Counted by contig, 69% have no match; counted by base pair, 48.8% do, and among contigs over 100 kb only 7% miss. GTDB covers most of the assembled sequence; what it does not cover is concentrated in short, fragmentary contigs. Before treating any of this as novel lineages, the contigs need to be binned, because a bin assembles evidence that a single short contig cannot carry. Only the bacterial fraction was queried; the 304,260 eukaryotic contigs have not been screened.</p>
 </div></section>
 
 <section class="band" id="bib"><div class="wrap">
@@ -395,6 +416,20 @@ const shw=el=>{const d=TR[+el.dataset.i];tt.innerHTML=`<b>${esc(d.label)}</b><br
  let lx=cb.left-fb.left+10;if(lx>fb.width-260)lx=Math.max(0,fb.width-265);tt.style.left=lx+"px";tt.style.top=(cb.top-fb.top+20)+"px"};
 ts.addEventListener("pointerover",e=>{if(e.target.classList.contains("blk"))shw(e.target)});
 ts.addEventListener("pointerout",()=>tt.style.opacity=0);}
+
+/* GTDB R232 screen of the Tiara-bacterial contigs, 2026-12-08 */
+{const PHY=[["Pseudomonadota",86961],["Bacteroidota",66752],["Actinomycetota",29021],["Verrucomicrobiota",15767],["Planctomycetota",13965],["Cyanobacteriota",13888],["Bacillota",6274],["Desulfobacterota",4423],["Chloroflexota",2218],["Nitrospirota",2079],["Bdellovibrionota",1586],["Acidobacteriota",1549],["60 other phyla",8618]];
+const ANI=[["\u226599%",15804],["97.5\u201399%",39523],["95\u201397.5%",78245],["90\u201395%",97812],["85\u201390%",19919],["<85%",1798]];
+const LEN=[["2\u20135 kb",84.0,269898],["5\u201320 kb",65.6,476908],["20\u2013100 kb",27.4,57692],[">100 kb",7.1,4408]];
+document.getElementById("gfigs").innerHTML=[
+["808,906","bacterial contigs queried, 8.28 Gbp"],["31%","matched something in GTDB"],["51%","of base pairs matched"],["15,804","contigs at \u226599% identity"]
+].map(([v,l])=>`<div><b style="color:var(--ink)">${v}</b><span style="color:var(--mute)">${l}</span></div>`).join("");
+const rowbar=(lab,val,max,c,txt)=>`<div style="display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) max-content;gap:10px;align-items:center;margin:7px 0;font-size:15px"><span>${esc(lab)}</span><span style="display:block;height:15px;background:var(--bg);border-radius:4px"><span style="display:block;height:15px;width:${Math.max(1.5,100*val/max)}%;background:${c};border-radius:4px"></span></span><span style="white-space:nowrap;font-variant-numeric:tabular-nums">${txt}</span></div>`;
+const pmx=Math.max(...PHY.map(d=>d[1]));
+document.getElementById("gphy").innerHTML=PHY.map((d,i)=>rowbar(d[0],d[1],pmx,i===PHY.length-1?"var(--mute)":col("chyt"),d[1].toLocaleString("en-US"))).join("");
+const amx=Math.max(...ANI.map(d=>d[1]));
+document.getElementById("gani").innerHTML=ANI.map(d=>rowbar(d[0],d[1],amx,col("oomy"),d[1].toLocaleString("en-US"))).join("");
+document.getElementById("glen").innerHTML=LEN.map(d=>rowbar(d[0],d[1],100,col("bact"),d[1].toFixed(1)+"% \u00b7 "+(d[2]/1000).toFixed(0)+"k contigs")).join("");}
 
 /* bibliography */
 const state={g:"",q:"",th:""};

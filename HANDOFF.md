@@ -145,26 +145,28 @@ Top phyla: Pseudomonadota 86,961 · Bacteroidota 66,752 · Actinomycetota 29,021
 Verrucomicrobiota 15,767 · Planctomycetota 13,965 · Cyanobacteriota 13,888 ·
 Bacillota 6,274 · Desulfobacterota 4,423. Full table in `summary_by_phylum.tsv`.
 
-Caveat on the 69% no-hit figure: these are **unbinned contigs**, many of them short, and
-a short contig can miss simply because its sketch is too small. Weight by length and
-re-check against bins before treating it as a novelty estimate.
+The 69% no-hit figure is largely a **length artefact**, now quantified: no-hit runs at
+84.0% for 2–5 kb contigs, 65.6% at 5–20 kb, 27.4% at 20–100 kb and only **7.1% above
+100 kb**. By base pair, 48.8% of the 8.28 Gbp has no hit. GTDB covers most of the
+*assembled* sequence; the gap is concentrated in short fragments. Bin before treating
+any of it as novel lineages.
+
+All of this is now on the page in a "GTDB" section (phylum bars, ANI distribution,
+no-hit by length).
 
 ## 4. Open work, roughly in priority order
 
-1. **Add the GTDB results to the page.** Not done. Results are in `gtdb_screen/`;
-   follow the pattern of the existing screen section (data in a JS array, SVG drawn at
-   real pixel size with a `ResizeObserver`). Publish the artifact *and* push to GitHub.
-2. **Resolve the pathogen hits.** For each candidate in `pathogen_screen/candidate_contigs.tsv`:
+1. **Resolve the pathogen hits.** For each candidate in `pathogen_screen/candidate_contigs.tsv`:
    map reads back for per-base coverage, check whether the contigs land in one bin
    (`mag_freshwater/binning/derep/`), and inspect what lies between the aligned blocks.
    A real rare genome gives sparse but consistent coverage along the whole reference;
    a relative gives blocks that stop at conserved genes.
-3. **Screen the eukaryotic contigs.** The yeast, microsporidia, oomycetes and chytrid are
+2. **Screen the eukaryotic contigs.** The yeast, microsporidia, oomycetes and chytrid are
    eukaryotes; only Tiara-bacterial contigs went to GTDB. The 304,260 eukaryotic contigs
    have not been screened against anything.
-4. **Check the no-hit fraction properly.** Length-weight it, and compare against the MAG
-   set on `:3069` rather than GTDB alone.
-5. **The other assemblies.** `mag_freshwater_hq` and `mag_freshwater_metamdbg` are
+3. **Compare against the MAG set** on `:3069` rather than GTDB alone. The length-weighting
+   is done (see below) and is on the page.
+4. **The other assemblies.** `mag_freshwater_hq` and `mag_freshwater_metamdbg` are
    untouched; comparing them would show how much of this is assembler-dependent.
 
 ## 5. Conventions this project follows
