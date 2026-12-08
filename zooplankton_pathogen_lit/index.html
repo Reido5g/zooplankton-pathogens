@@ -153,9 +153,18 @@ footer{font-size:14px;color:var(--mute)}
 <h3 style="margin-top:28px">Sequence matched, by reference</h3>
 <p class="note" style="margin-top:4px">Contigs at least half covered at 90% identity or better. Bar length is total contig bases; the figure beside it is the best identity found.</p>
 <div id="sbars"></div>
+<h3 style="margin-top:28px">Where the matches land on each reference genome</h3>
+<p class="note" style="margin-top:4px">Every reference drawn to the same base-pair scale, with the matched stretches marked at their true coordinates. Darker blocks are higher identity. Hover a block for its position.</p>
+<div class="fig" id="trackfig" style="min-height:300px"><svg id="tracksvg" role="img" aria-label="Alignment positions along each pathogen reference genome"></svg><div class="tip" id="ttip"></div></div>
 <h3 style="margin-top:28px">Strongest candidates</h3>
 <div class="scroll"><table class="stack" id="stab"></table></div>
-<p class="note">How to read this: a long contig aligning over nearly all its length at high identity is real evidence. Short marker-only hits, and the <i>Catenaria</i>, <i>Coelomomyces</i> and <i>Amoebidium</i> references collected at genus level, pick up relatives and background. <i>Pasteuria ramosa</i> drew 100 contigs but each over only 0.2–6% of its length at about 82% identity, which is shared gene content, not the parasite. These are unbinned co-assembly contigs: binning and read coverage are still needed before calling any pathogen present.</p>
+<p class="note">How to read this: a long contig aligning over nearly all its length at high identity is real evidence that <i>something closely related</i> is in the lake. Short marker-only hits, and the <i>Catenaria</i>, <i>Coelomomyces</i> and <i>Amoebidium</i> references collected at genus level, pick up relatives and background. <i>Pasteuria ramosa</i> drew 100 contigs but each over only 0.2–6% of its length at about 82% identity, which is shared gene content, not the parasite. These are unbinned co-assembly contigs: binning and read coverage are still needed before calling any pathogen present.</p>
+<div class="proj">
+<h3>What the reference view changes</h3>
+<p style="margin:0 0 10px">Read from the contig side, the matches look strong: 21 contigs align over nearly their whole length to <i>Spirobacillus cienkowskii</i>, the best at 96.9% across 15.2 kb. Read from the reference side, the same matches cover only <b>4.5% of that 2.81 Mb chromosome</b>, in 32 short blocks scattered along it, averaging 89% identity.</p>
+<p style="margin:0 0 10px">No pathogen genome in this set is substantially recovered. The highest reference coverage is 13% of one yeast scaffold. Scattered partial coverage at 85–99% identity fits a <i>relative</i> of the reference, or a tiny fraction of a genuine but rare genome, far better than it fits the pathogen being present and assembled.</p>
+<p style="margin:0">To tell those apart: check read coverage over the blocks, see whether the matched contigs bin together, and look at what sits between the blocks. A real, rare genome gives sparse but consistent coverage across the whole reference. A relative gives blocks that stop at conserved genes.</p>
+</div>
 </div></section>
 
 <section class="band" id="bib"><div class="wrap">
@@ -362,6 +371,30 @@ document.getElementById("sbars").innerHTML=SC.map(d=>`<div style="display:grid;g
 <span style="white-space:nowrap;font-variant-numeric:tabular-nums">${(d.bp/1000).toFixed(0)} kb · ${(100*d.best).toFixed(1)}%</span></div>`).join("");
 document.getElementById("stab").innerHTML=`<thead><tr><th style="text-align:left">Reference</th><th style="text-align:left">Evidence</th><th style="text-align:left">Longest contig</th><th style="text-align:right">Length</th><th style="text-align:right">Covered</th><th style="text-align:right">Identity</th></tr></thead><tbody>`+
 SC.filter(d=>d.strong>=3).map(d=>`<tr><td><span class="sw" style="background:${col(P[d.k].g)}"></span> ${esc(d.name)}</td><td>${d.ty==="G"?"genome":"marker"} · ${d.strong} of ${d.hit} contigs</td><td><code>${esc(d.top)}</code></td><td style="text-align:right;font-variant-numeric:tabular-nums">${d.tlen.toLocaleString("en-US")} bp</td><td style="text-align:right;font-variant-numeric:tabular-nums">${(100*d.tfrac).toFixed(0)}%</td><td style="text-align:right;font-variant-numeric:tabular-nums">${(100*d.tid).toFixed(1)}%</td></tr>`).join("")+`</tbody>`;
+
+const TR=[{"label":"Spirobacillus cienkowskii","k":"sc","acc":"NZ_CP146516.1","note":"complete chromosome","len":2806830,"cov":4.54,"id":0.894,"b":[[1313,6086,0.883],[40043,42948,0.981],[64935,72652,0.976],[123134,124528,0.843],[224458,233806,0.968],[382608,384138,0.839],[384525,387268,0.853],[397206,404736,0.945],[426958,434086,0.989],[453712,455242,0.841],[455629,458373,0.855],[489566,493330,0.924],[921499,924090,0.83],[1011319,1015007,0.925],[1095415,1101862,0.948],[1240540,1243136,0.913],[1462465,1464660,0.996],[1465977,1470965,0.803],[1565086,1569021,0.949],[1632870,1633668,0.958],[2052591,2054259,0.851],[2165815,2166547,0.866],[2242207,2244951,0.854],[2245334,2246870,0.843],[2285576,2287921,0.978],[2291426,2292246,0.898],[2485859,2500901,0.969],[2501322,2506041,0.96],[2518548,2524961,0.992],[2627781,2634658,0.92],[2648663,2651406,0.858],[2651713,2653244,0.836]]},{"label":"Metschnikowia-like yeast","k":"ms","acc":"NW_017387731.1","note":"largest scaffold, type material","len":5390915,"cov":13.16,"id":0.942,"b":[[52910,53552,0.964],[234649,238104,0.946],[238109,258617,0.944],[642401,645769,0.956],[976447,981612,0.951],[1185049,1186214,0.892],[1406113,1415534,0.919],[1894592,1945724,0.957],[1974429,1976802,0.93],[1978334,1997456,0.911],[2147496,2202486,0.949],[2237594,2241171,0.871],[2263020,2264127,0.866],[2323440,2325585,0.902],[2325776,2327348,0.908],[2334140,2336900,0.846],[2404162,2445625,0.93],[2682482,2703789,0.952],[2712791,2717884,0.921],[2719002,2755787,0.953],[2848169,2867583,0.945],[2936309,2968275,0.957],[3046966,3064790,0.958],[3189464,3230606,0.896],[3349005,3354402,0.961],[3487395,3487850,0.941],[3502891,3505057,0.877],[3536267,3555319,0.914],[3612826,3661238,0.957],[3866245,3887600,0.961],[3887620,3911274,0.919],[4020703,4030579,0.947],[4139655,4149262,0.979],[4305081,4310973,0.948],[4356617,4366356,0.951],[4670338,4700859,0.926],[4966535,4989763,0.916],[5103250,5137492,0.979],[5171647,5187669,0.95],[5199064,5200332,0.919],[5201983,5219709,0.944],[5220343,5226250,0.953],[5227129,5228770,0.866],[5251037,5276647,0.957]]},{"label":"Metschnikowia-like yeast","k":"ms","acc":"JAQONJ010000001.1","note":"largest scaffold, other strain","len":3795246,"cov":6.81,"id":0.929,"b":[[13378,32756,0.929],[177252,198418,0.943],[251390,283338,0.946],[446093,471577,0.938],[503145,520580,0.932],[534887,550939,0.939],[1015803,1046405,0.91],[2062510,2112079,0.928],[2221903,2224069,0.878],[2535519,2535861,0.928],[3110067,3123519,0.913],[3353590,3384402,0.917]]},{"label":"Pasteuria ramosa","k":"pr","acc":"NZ_CP187972.1","note":"complete chromosome","len":1872943,"cov":0.59,"id":0.822,"b":[[213491,215848,0.83],[216349,218087,0.821],[497724,499906,0.825],[500544,502184,0.817],[684284,685802,0.825],[686997,688633,0.831]]},{"label":"Hamiltosporidium tvaerminnensis","k":"op","acc":"JAKIMF020000001.1","note":"largest scaffold","len":2681470,"cov":0.06,"id":0.985,"b":[[0,1697,0.985]]},{"label":"Ordospora pajunii","k":"op","acc":"NW_026848129.1","note":"largest scaffold","len":105563,"cov":3.17,"id":0.991,"b":[[70581,73930,0.991]]}];
+{const ts=document.getElementById("tracksvg"),tf=document.getElementById("trackfig"),tt=document.getElementById("ttip");
+const mxL=Math.max(...TR.map(d=>d.len));
+const drawT=()=>{const W=ts.clientWidth,narrow=W<620,L=narrow?10:210,R=narrow?54:86,T=narrow?6:10;
+ const rh=narrow?52:40,H=TR.length*rh+T+26;tf.style.minHeight=H+"px";
+ const X=bp=>L+bp/mxL*(W-L-R);let o="";
+ TR.forEach((d,i)=>{const y=T+i*rh+(narrow?22:0),bh=narrow?13:15;
+  if(narrow){o+=`<text x="${L}" y="${y-8}">${esc(d.label)} <tspan fill="var(--mute)">${(d.len/1e6).toFixed(2)} Mb</tspan></text>`}
+  else{o+=`<text x="${L-12}" y="${y+bh/2+5}" text-anchor="end">${esc(d.label)}</text>`}
+  o+=`<rect x="${L}" y="${y}" width="${X(d.len)-L}" height="${bh}" rx="3" fill="var(--panel)" stroke="var(--rule)"/>`;
+  d.b.forEach(([s,e,id])=>{const x=X(s),w=Math.max(1.5,X(e)-X(s));
+   o+=`<rect class="blk" data-i="${i}" data-s="${s}" data-e="${e}" data-id="${id}" x="${x}" y="${y}" width="${w}" height="${bh}" rx="1" fill="${col(P[d.k].g)}" fill-opacity="${(0.35+2.6*(id-0.82)).toFixed(2)}"><title>${esc(d.label)} ${(s/1000).toFixed(0)}–${(e/1000).toFixed(0)} kb, ${(100*id).toFixed(1)}% identity</title></rect>`});
+  o+=`<text class="ax" x="${W-R+6}" y="${y+bh/2+5}">${d.cov}%</text>`;
+  if(!narrow)o+=`<text class="ax" x="${L+4}" y="${y+bh+14}">${(d.len/1e6).toFixed(2)} Mb · ${esc(d.note)}</text>`});
+ const yb=T+TR.length*rh+(narrow?16:6);
+ for(let mb=0;mb<=5;mb++){if(mb*1e6>mxL)break;o+=`<text class="ax" x="${X(mb*1e6)}" y="${yb+12}" text-anchor="middle">${mb} Mb</text>`}
+ ts.innerHTML=o};
+const tro=new ResizeObserver(drawT);tro.observe(ts);
+const shw=el=>{const d=TR[+el.dataset.i];tt.innerHTML=`<b>${esc(d.label)}</b><br>${(+el.dataset.s/1000).toFixed(0)}–${(+el.dataset.e/1000).toFixed(0)} kb of ${(d.len/1e6).toFixed(2)} Mb<br>${(100*el.dataset.id).toFixed(1)}% identity`;
+ tt.style.opacity=1;const fb=tf.getBoundingClientRect(),cb=el.getBoundingClientRect();
+ let lx=cb.left-fb.left+10;if(lx>fb.width-260)lx=Math.max(0,fb.width-265);tt.style.left=lx+"px";tt.style.top=(cb.top-fb.top+20)+"px"};
+ts.addEventListener("pointerover",e=>{if(e.target.classList.contains("blk"))shw(e.target)});
+ts.addEventListener("pointerout",()=>tt.style.opacity=0);}
 
 /* bibliography */
 const state={g:"",q:"",th:""};
